@@ -1,0 +1,3 @@
+Archivo ficticio para probar el selector y las descargas de Workflows.
+No contiene credenciales, información personal ni contenido ejecutable.
+La página de prueba muestra su nombre y tamaño sin leer ni subir este texto.

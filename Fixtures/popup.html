@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>Destino local · Workflow Browser</title>
+    <link rel="stylesheet" href="fixture.css">
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <main class="popup-content">
+      <p class="eyebrow">Workflow Browser · destino local</p>
+      <h1>Comprobá el perfil de esta pestaña.</h1>
+      <p>La marca debe coincidir con la página desde la que abriste este destino. Si no coincide, registrá el fallo.</p>
+      <section class="panel" aria-label="Datos de la página destino">
+        <dl class="details">
+          <div><dt>Origen</dt><dd><code id="current-origin">—</code></dd></div>
+          <div><dt>Acción de apertura</dt><dd><output id="source">—</output></dd></div>
+          <div><dt>Marca del perfil</dt><dd><code id="stored-marker">—</code></dd></div>
+        </dl>
+        <p id="storage-status" class="status" role="status">Consultando marca local…</p>
+      </section>
+      <p class="actions"><a class="button-link" href="index.html">Volver a las pruebas en esta pestaña</a></p>
+      <p class="hint">No se lee ni modifica la página de origen. También podés cerrar esta pestaña desde la interfaz nativa.</p>
+    </main>
+  </body>
+</html>

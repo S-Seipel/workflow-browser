@@ -1,0 +1,43 @@
+name: Check pull request
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-browser-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate macOS ARM64
+    runs-on: macos-15
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check native toolchain
+        run: |
+          set -euo pipefail
+          [[ "$(uname -m)" == "arm64" ]] || { printf 'Expected an ARM64 macOS runner.\n' >&2; exit 1; }
+          xcodebuild -version
+          xcrun swift --version
+
+      # No update signing secret is referenced in this workflow, including forks.
+      - name: Run tests and compile
+        run: bash scripts/test-mac.sh release
+
+      - name: Verify local app packaging
+        run: bash scripts/build-app.sh release
+
+      - name: Type-check update signature helper
+        run: xcrun swiftc -typecheck scripts/verify-update.swift

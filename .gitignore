@@ -1,0 +1,14 @@
+.build/
+.swiftpm/
+dist/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.log
+.release/
+.updates-private/
+*.private-key
+*.p12
+*.p8
+.env
+.env.*

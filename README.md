@@ -1,0 +1,145 @@
+# Workflow Browser
+
+Prototipo de navegador nativo para macOS, escrito en SwiftUI/AppKit y WebKit. Organiza perfiles a la derecha, workflows a la izquierda, pestañas arriba y la página seleccionada en el centro.
+
+Repositorio: [S-Seipel/workflow-browser](https://github.com/S-Seipel/workflow-browser). La app conserva el identificador `local.workflows.browser` y la carpeta de datos de la primera entrega para mantener la continuidad entre versiones.
+
+## Primera configuración en la Mac de Santiago
+
+Descomprimí el proyecto en una carpeta propia. Con GitHub CLI conectado como **S-Seipel**, ejecutá desde esa carpeta:
+
+```bash
+bash Configurar.command
+```
+
+El comando comprueba la identidad efectiva `S-Seipel` y su ID de GitHub antes de configurar nada; si encuentra otra cuenta, se detiene. Prepara `origin`, la identidad Git local **Santiago Seipel**, comprueba la compilación nativa, configura la firma de actualizaciones, crea el commit y sube `main`. La autenticación de Git utiliza esa sesión comprobada de GitHub CLI. Los ajustes se aplican a este repositorio, sin cambiar la identidad Git global.
+
+Si la toolchain incluye XCTest, también ejecuta las pruebas locales y se detiene ante cualquier fallo. Con las Command Line Tools, que no distribuyen XCTest, informa que las pruebas locales no se ejecutaron y continúa con la compilación. **GitHub Actions siempre exige las pruebas antes de publicar una release.** La corrección del error `unable to resolve module dependency: 'XCTest'` se explica en [CORRECCION_XCTEST.md](Docs/CORRECCION_XCTEST.md).
+
+La corrección adicional para el SDK 27 elimina las cinco declaraciones `@State` que requerían el plugin `SwiftUIMacros` no encontrado en la compilación local. Las tres vistas afectadas usan ahora modelos de presentación con `@StateObject` y `@Published`. El detalle y los límites de validación están en [CORRECCION_SWIFTUI.md](Docs/CORRECCION_SWIFTUI.md).
+
+Después de la subida abre `dist/Workflow Browser.app`. El push inicia la publicación automática en GitHub Actions. La configuración de la firma se hace una sola vez; los cambios siguientes se publican con los commits y pushes habituales. La guía [ACTUALIZACIONES.md](Docs/ACTUALIZACIONES.md) explica el primer inicio de sesión de GitHub CLI y la instalación inicial.
+
+Si el repositorio ya contiene trabajo que esta carpeta no tiene, el comando se detiene para integrarlo; nunca fuerza ni borra el historial remoto.
+
+**Estado de esta entrega:** el núcleo se compiló y ejecutó con **Swift 6.0.3 en Linux: 36 pruebas XCTest, 0 fallos**. La interfaz y la integración AppKit/SwiftUI/WebKit todavía requieren compilación y ejecución en un Mac. Los bloques `#if os(macOS)` se excluyeron en Linux y no se comprobaron contra el SDK de Apple. Las pruebas de servicios reales y Apple Passwords siguen pendientes. Consultá la [matriz de compatibilidad](Docs/COMPATIBILIDAD.md) antes de usarlo como navegador principal.
+
+## Arranque en un Mac
+
+Requisitos para compilar y abrir: **macOS 14 o posterior**, una toolchain de Apple con **Swift 5.9 o posterior** y el **SDK de macOS 14 o posterior**, disponibles con Xcode o sus Command Line Tools. Para ejecutar la suite XCTest local se necesita Xcode completo seleccionado. Python 3 es opcional y se usa para el fixture local.
+
+Desde la carpeta del proyecto:
+
+```bash
+bash Iniciar.command
+```
+
+`Iniciar.command` compila y abre la app; no ejecuta la suite de pruebas. El resultado es `dist/Workflow Browser.app`. El ejecutable interno se llama `WorkflowsBrowser`. Para abrir una compilación existente:
+
+```bash
+open "dist/Workflow Browser.app"
+```
+
+El script no instala la app en Aplicaciones. Aplica y verifica una firma ad hoc para uso local; no incluye certificado Developer ID ni notarización. No modifica Gatekeeper. Los detalles de empaquetado están en [BUILD.md](Docs/BUILD.md).
+
+## Releases y actualización desde la app
+
+La automatización incluida ejecuta pruebas y compilación en macOS para cada push a `main`. Si pasan y está configurada la firma, publica una release con un ZIP de la app y un feed de actualizaciones firmado. La versión y el número de compilación se asignan automáticamente.
+
+La app integra **Sparkle 2.11.0** y ofrece **Buscar actualizaciones…** en el menú de la aplicación y en Ajustes. El usuario puede descargar e instalar una versión desde esa interfaz. La comprobación de novedades es automática; la instalación automática no se habilita de forma predeterminada.
+
+Una única configuración inicial registra la clave de firma privada como secret de GitHub Actions y la pública en la configuración de compilación. Sin esa configuración, el actualizador permanece deshabilitado y el trabajo de publicación se detiene. La validación de macOS puede ejecutarse sin secretos. Seguí [ACTUALIZACIONES.md](Docs/ACTUALIZACIONES.md) para el alta y la prueba entre dos versiones.
+
+El feed usa HTTPS, firmas Ed25519 y verificación antes de extraer la descarga. La firma de Sparkle autentica las actualizaciones; la firma ad hoc de la app sigue siendo distinta de Developer ID y de la notarización de Apple. La instalación y el reinicio reales aún requieren prueba en macOS.
+
+## Cómo se organiza
+
+| Elemento | Comportamiento previsto en el código |
+| --- | --- |
+| Perfil | Contiene sus propios workflows y utiliza un almacén persistente de WebKit separado, identificado por UUID. |
+| Workflow | Agrupa pestañas dentro de un perfil. Los workflows del mismo perfil comparten las sesiones de sus sitios. |
+| Pestaña | Guarda su dirección y opciones. La vista web se crea cuando hace falta y puede liberarse para reducir las vistas retenidas. |
+| Archivo | Conserva workflows que se apartaron de la lista principal. Se pueden restaurar desde la barra lateral. |
+
+La estructura inicial incluye los perfiles Personal y Profesional con workflows de ejemplo. Podés crear, renombrar o eliminar perfiles; crear, renombrar, duplicar, archivar o eliminar workflows; y mover pestañas entre workflows del mismo perfil.
+
+## Qué incluye el prototipo
+
+- Navegación real con `WKWebView`: dirección o búsqueda, atrás, adelante, recarga, pestañas nuevas y reapertura de la última pestaña cerrada.
+- Sesiones de sitios por perfil; solicitudes de nuevas ventanas encaminadas a pestañas del perfil de origen.
+- Selector nativo de archivos y flujo nativo de descarga con destino elegido por el usuario.
+- Retención global de vistas web y opciones por pestaña para conservarla en memoria o mantener su actividad.
+- Lista local inicial de bloqueo de contenido, interruptor general y excepciones por sitio. La cobertura y compatibilidad se tienen que comprobar.
+- Organización persistida en JSON versionado, escritura atómica, copia de seguridad y recuperación explícita. La exportación contiene organización y preferencias.
+- Diagnóstico local, acceso a la inspección de WebKit mediante Safari y un botón para abrir el gestor de contraseñas del sistema.
+- Integración de actualizaciones con Sparkle y automatización de releases desde `main`.
+
+Estos son componentes presentes en el código; su integración gráfica está pendiente de la ejecución en macOS.
+
+## Memoria y tareas en segundo plano
+
+El ajuste de retención cuenta **pestañas inactivas ordinarias en todo el navegador**, no por workflow. Su valor inicial es tres. La pestaña activa y las excepciones protegidas quedan fuera de ese objetivo; no es un límite absoluto de RAM.
+
+| Opción o estado | Significado |
+| --- | --- |
+| En pausa | La vista sigue en memoria. WebKit recibe una política de suspensión cuando está inactiva. La planificación efectiva se valida en el Mac. |
+| Guardada | Se liberó la vista web. Al volver se carga su dirección guardada. |
+| Proteger contra recarga | Excluye la pestaña de la liberación automática de su vista. |
+| Mantener activa | Conserva la vista y solicita actividad en segundo plano; usalo para tareas que deban continuar. |
+| Fijar pestaña | Organiza la pestaña dentro del workflow; la política de memoria tiene sus propias opciones. |
+
+El detector de actividad observa señales de formularios y multimedia, pero no puede demostrar que todas las aplicaciones web terminaron su trabajo. Para una tarea de ChatGPT, una llamada o un proceso que deba continuar, elegí **Mantener activa** y comprobá su comportamiento. Guardar una pestaña conserva su organización y URL; no serializa el programa JavaScript, los formularios, la posición de la página ni su historial de navegación en memoria.
+
+## Contraseñas, cuentas e inspector
+
+**Apple Passwords:** el botón abre el gestor del sistema. El autocompletado, las passkeys y su disponibilidad dentro de esta app no están validados. Abrir ese gestor no demuestra integración con `WKWebView`.
+
+**Google, ChatGPT, LinkedIn y GitHub:** se incluyen direcciones de ejemplo, pero no se han probado inicios de sesión, OAuth, múltiples cuentas ni persistencia de autenticación. El comportamiento de cada servicio figura como pendiente en [COMPATIBILIDAD.md](Docs/COMPATIBILIDAD.md).
+
+**Inspector:** activá «Permitir inspección web» en Ajustes y seguí la ayuda para abrir la página desde el menú Desarrollo de Safari. No hay un panel de inspector incrustado ni soporte implementado para extensiones de Chrome.
+
+## Atajos
+
+| Atajo | Acción |
+| --- | --- |
+| `⌘L` | Enfocar dirección o búsqueda |
+| `⌘T` | Nueva pestaña |
+| `⌘W` | Cerrar pestaña |
+| `⌘⇧T` | Reabrir la última pestaña cerrada |
+| `⌘R` | Recargar |
+| `⌘[` / `⌘]` | Atrás / adelante |
+| `⌘⇧N` | Nuevo workflow |
+| `⌘,` | Ajustes |
+| `⌘⌥I` | Ayuda para abrir el inspector mediante Safari |
+| `⌘⇧W` | Cerrar ventana |
+
+## Prueba local sin cuentas
+
+```bash
+python3 Fixtures/server.py
+```
+
+Abrí **http://127.0.0.1:8765/** en Workflow Browser. Usá exactamente el mismo origen en ambos perfiles para probar su separación. El fixture permite comprobar `localStorage`, timers, formularios ficticios, `target="_blank"`, `window.open`, selección local de archivos y una descarga de ejemplo. Se sirve solo en loopback y no acepta envíos de formularios ni archivos.
+
+La [guía de pruebas de macOS](Docs/PRUEBAS_MACOS.md) incluye el procedimiento, la validación de memoria y la recuperación de datos. En Linux se verificaron la sintaxis de los scripts Bash, JavaScript y Python, la correspondencia HTML/JS y 14 comprobaciones HTTP reales del servidor del fixture. Las 36 pruebas del núcleo volvieron a pasar tras integrar la versión 0.2 con Swift 6.0.3; la [salida de esa ejecución](Docs/VALIDACION_0_2_LINUX.txt) conserva el resultado. Ninguna de estas comprobaciones sustituye la compilación y las pruebas de la aplicación con el SDK de macOS.
+
+## Datos locales
+
+La organización se guarda en `~/Library/Application Support/WorkflowsBrowser/workspace.json`, con copia en `workspace.backup.json`. Una recuperación explícita puede preservar el original como `workspace.preserved-<UUID>.json`. El menú Ajustes → Datos y diagnóstico permite mostrar la carpeta, exportar/importar organización y restaurar la copia disponible.
+
+Los almacenes de sitios los administra WebKit por perfil. El JSON contiene nombres, URLs y preferencias; no incluye cookies, contraseñas ni el estado de una página en ejecución. La persistencia de una sesión depende también del sitio y se debe comprobar después de reiniciar.
+
+La app toma un bloqueo exclusivo de la carpeta de datos para evitar que dos procesos modifiquen el mismo documento a la vez. Eliminar un perfil quita su organización; en este prototipo no borra los datos de sitios que WebKit conserve en disco.
+
+## Estructura del proyecto
+
+| Ruta | Contenido |
+| --- | --- |
+| `Sources/WorkflowsCore/` | Modelos, acciones, persistencia, política de URLs y retención de vistas. |
+| `Sources/WorkflowsBrowser/` | Aplicación, interfaz nativa y coordinación de WebKit. |
+| `Tests/WorkflowsCoreTests/` | Pruebas del núcleo, ejecutables con Swift en el entorno compatible. |
+| `Packaging/Info.plist` | Identidad de la app y configuración del bundle. |
+| `scripts/` | Comprobación de toolchain, pruebas, creación de la app y configuración de releases firmadas. |
+| `.github/workflows/` | Validación de cambios y publicación desde `main`. |
+| `Fixtures/` | Página y servidor local de validación. |
+| `Docs/` | Construcción, pruebas y estado de compatibilidad. |

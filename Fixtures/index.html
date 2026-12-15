@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>Pruebas locales · Workflow Browser</title>
+    <link rel="stylesheet" href="fixture.css">
+    <script src="fixture.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <p class="eyebrow">Workflow Browser · pruebas locales</p>
+        <h1>Comprobá perfiles, pestañas y actividad.</h1>
+        <p class="intro">Esta página usa datos ficticios y archivos locales. No introduzcas contraseñas ni información personal. Los controles no envían formularios, archivos ni métricas.</p>
+        <p class="origin">Origen de esta prueba: <code id="current-origin">cargando…</code></p>
+      </header>
+
+      <section class="metrics" aria-label="Actividad de esta página">
+        <div><span>Intervalos de JS</span><output id="ticks">0</output></div>
+        <div><span>Segundos desde la carga</span><output id="elapsed">0</output></div>
+        <div><span>Visibilidad del documento</span><output id="visibility">—</output></div>
+        <div><span>Foco del documento</span><output id="focus">—</output></div>
+      </section>
+
+      <div class="panels">
+        <section class="panel" aria-labelledby="session-title">
+          <p class="section-number">01 · Sesiones</p>
+          <h2 id="session-title">Una marca por perfil</h2>
+          <p>Guardá <strong>Personal</strong> en un perfil y <strong>Trabajo</strong> en otro. Usá exactamente la misma dirección en ambos. Las pestañas del mismo perfil deben compartir la marca.</p>
+          <label for="session-marker">Marca de prueba</label>
+          <input id="session-marker" type="text" maxlength="40" placeholder="Personal" autocomplete="off" spellcheck="false">
+          <div class="actions">
+            <button id="save-marker" type="button">Guardar marca</button>
+            <button id="clear-marker" class="secondary" type="button">Borrar marca</button>
+          </div>
+          <dl class="details">
+            <div><dt>Marca guardada</dt><dd><code id="stored-marker">sin marca</code></dd></div>
+            <div><dt>Cargas en este perfil</dt><dd><output id="visits">—</output></dd></div>
+            <div><dt>ID de esta carga</dt><dd><code id="page-id">—</code></dd></div>
+          </dl>
+          <p id="storage-status" class="status" role="status">Consultando almacenamiento local…</p>
+        </section>
+
+        <section class="panel" aria-labelledby="activity-title">
+          <p class="section-number">02 · Actividad</p>
+          <h2 id="activity-title">Timers y ciclo de vida</h2>
+          <p>El contador de intervalos avanza aproximadamente una vez por segundo. Los navegadores pueden limitar timers en segundo plano. Una página recargada obtiene otro ID y reinicia el contador.</p>
+          <button id="toggle-animation" class="secondary" type="button" aria-pressed="false">Activar animación JavaScript leve</button>
+          <div class="animation-track" aria-hidden="true"><span id="animation-dot"></span></div>
+          <p>Fotogramas calculados: <output id="frames">0</output></p>
+          <h3>Últimos eventos</h3>
+          <ol id="events" class="events" aria-label="Últimos eventos del documento"></ol>
+          <p class="hint">Un formulario modificado o una pestaña protegida pueden impedir su descarga. Comprobá ese estado también en la interfaz nativa.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="form-title">
+          <p class="section-number">03 · Formularios</p>
+          <h2 id="form-title">Un borrador sin credenciales</h2>
+          <p>Escribí texto ficticio y cambiá de workflow. Sirve para verificar la protección de formularios. Los campos no tienen nombre de envío y el formulario no tiene un destino de red.</p>
+          <form id="test-form" autocomplete="off">
+            <label for="draft-name">Nombre ficticio del proyecto</label>
+            <input id="draft-name" type="text" maxlength="80" placeholder="Proyecto de prueba" required>
+            <label for="draft-text">Borrador</label>
+            <textarea id="draft-text" rows="4" maxlength="1000" placeholder="Texto descartable, sin datos personales." required></textarea>
+            <div class="actions">
+              <button type="submit">Validar localmente</button>
+              <button class="secondary" type="reset">Vaciar formulario</button>
+            </div>
+          </form>
+          <p id="form-status" class="status" role="status">No se ha validado el formulario.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="windows-title">
+          <p class="section-number">04 · Nuevas pestañas</p>
+          <h2 id="windows-title">Enlaces y ventanas solicitadas</h2>
+          <p>Ambas acciones deberían abrir una pestaña y conservar el perfil actual. La página de destino muestra la marca del mismo origen.</p>
+          <div class="actions vertical">
+            <a class="button-link" href="popup.html?source=target-blank" target="_blank" rel="noopener">Abrir enlace con target="_blank"</a>
+            <button id="open-popup" class="secondary" type="button">Solicitar ventana con window.open</button>
+          </div>
+          <p id="popup-status" class="status" role="status">Esperando una acción.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="files-title">
+          <p class="section-number">05 · Archivos locales</p>
+          <h2 id="files-title">Selector de archivos</h2>
+          <p>Seleccioná <code>Fixtures/upload-example.txt</code>. La página muestra solamente nombre, tamaño y tipo; no lee el contenido ni lo sube a ningún servidor.</p>
+          <label for="local-files">Archivo o archivos de prueba</label>
+          <input id="local-files" type="file" multiple>
+          <ul id="file-list" class="file-list"><li>Ningún archivo seleccionado.</li></ul>
+          <button id="clear-files" class="secondary" type="button">Limpiar selección</button>
+          <p class="hint"><a href="upload-example.txt" download="workflows-upload-example.txt">Descargar una copia del archivo de ejemplo</a> para probar también la descarga nativa.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="navigation-title">
+          <p class="section-number">06 · Navegación</p>
+          <h2 id="navigation-title">Historial y recarga</h2>
+          <p>Abrí el destino en esta pestaña, volvé con el botón nativo y recargá. El ID y los contadores permiten distinguir una restauración del documento de una carga nueva.</p>
+          <a class="button-link" href="popup.html?source=same-tab">Ir al destino en esta pestaña</a>
+          <p class="hint">La marca de perfil persiste en <code>localStorage</code>. No se crean cookies ni se guardan formularios o archivos.</p>
+        </section>
+      </div>
+
+      <footer>Fixture de validación. No demuestra compatibilidad con Google, ChatGPT, LinkedIn, GitHub, Apple Passwords ni passkeys.</footer>
+    </main>
+  </body>
+</html>

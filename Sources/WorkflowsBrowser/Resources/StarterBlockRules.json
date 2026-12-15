@@ -1,0 +1,10 @@
+[
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]+\\.)?(doubleclick\\.net|googlesyndication\\.com|googleadservices\\.com|adnxs\\.com|adsrvr\\.org|scorecardresearch\\.com|criteo\\.com)([:/]|$)",
+      "load-type": ["third-party"],
+      "resource-type": ["image", "style-sheet", "script", "font", "raw", "svg-document", "media", "popup"]
+    },
+    "action": { "type": "block" }
+  }
+]

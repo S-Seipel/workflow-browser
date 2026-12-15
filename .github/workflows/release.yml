@@ -1,0 +1,192 @@
+name: Release Workflow Browser
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep main pushes queued instead of canceling an in-progress publication.
+# queue:max is supported by GitHub Actions; the queue holds up to 100 runs.
+concurrency:
+  group: workflow-browser-release-main
+  queue: max
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    name: Validate macOS ARM64
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - name: Check out the triggering commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check native toolchain
+        run: |
+          set -euo pipefail
+          [[ "$(uname -m)" == "arm64" ]] || { printf 'Expected an ARM64 macOS runner.\n' >&2; exit 1; }
+          xcodebuild -version
+          xcrun swift --version
+
+      - name: Run tests and compile the native app
+        run: bash scripts/test-mac.sh release
+
+      - name: Verify app packaging without signing secrets
+        run: bash scripts/build-app.sh release
+
+      - name: Type-check update signature helper
+        run: xcrun swiftc -typecheck scripts/verify-update.swift
+
+  release:
+    name: Sign and publish
+    needs: validate
+    if: github.repository == 'S-Seipel/workflow-browser' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      GH_PROMPT_DISABLED: '1'
+      SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
+      SPARKLE_FEED_URL: https://github.com/S-Seipel/workflow-browser/releases/latest/download/appcast.xml
+    steps:
+      - name: Check out the validated commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Require update signing configuration
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set +x
+          set -euo pipefail
+          [[ "$(uname -m)" == "arm64" ]] || { printf 'Expected an ARM64 macOS runner.\n' >&2; exit 1; }
+          if [[ -z "${SPARKLE_PRIVATE_KEY:-}" || -z "${SPARKLE_PUBLIC_KEY:-}" ]]; then
+            printf '::error::Falta SPARKLE_PRIVATE_KEY (secret) o SPARKLE_PUBLIC_KEY (variable). Ejecutá scripts/configure-updates.sh en tu Mac. La validación nativa ya se ejecutó; no se publicará una actualización sin firma.\n'
+            exit 1
+          fi
+          unset SPARKLE_PRIVATE_KEY
+          command -v gh >/dev/null
+          python3 - <<'PY'
+          import base64
+          import os
+          try:
+              key = base64.b64decode(os.environ['SPARKLE_PUBLIC_KEY'].strip(), validate=True)
+          except Exception:
+              raise SystemExit('SPARKLE_PUBLIC_KEY no es base64 válido.')
+          if len(key) != 32:
+              raise SystemExit('SPARKLE_PUBLIC_KEY debe representar una clave Ed25519 de 32 bytes.')
+          PY
+
+      - name: Set unique version and download location
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import plistlib
+          import re
+
+          with open('Packaging/Info.plist', 'rb') as source:
+              base = plistlib.load(source)['CFBundleShortVersionString']
+          match = re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', base)
+          if not match:
+              raise SystemExit('CFBundleShortVersionString debe tener formato major.minor.patch numérico.')
+          run = os.environ['GITHUB_RUN_NUMBER']
+          attempt = os.environ['GITHUB_RUN_ATTEMPT']
+          if not re.fullmatch(r'[1-9][0-9]*', run) or not re.fullmatch(r'[1-9][0-9]*', attempt):
+              raise SystemExit('GitHub no proporcionó un número de ejecución válido.')
+          version = f'{match[1]}.{match[2]}.{run}'
+          build = f'{run}.{attempt}'
+          tag = f'build-{build}'
+          prefix = f'https://github.com/{os.environ["GITHUB_REPOSITORY"]}/releases/download/{tag}/'
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as target:
+              target.write(f'WORKFLOW_VERSION={version}\nWORKFLOW_BUILD_NUMBER={build}\nRELEASE_TAG={tag}\nRELEASE_DOWNLOAD_URL_PREFIX={prefix}\n')
+          notes = (
+              f'Workflow Browser {version} · build {build}\n\n'
+              'Aplicación para Apple silicon, macOS 14 o posterior.\n\n'
+              f'Commit compilado y validado: {os.environ["GITHUB_SHA"]}\n\n'
+              'El ZIP y el feed están firmados con EdDSA para Sparkle. '
+              'La app usa firma ad hoc para uso personal; esta publicación no está notarizada con Developer ID.\n'
+          )
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'release-notes.md').write_text(notes, encoding='utf-8')
+          PY
+
+      - name: Build versioned app with the public key
+        run: bash scripts/build-app.sh release
+
+      - name: Sign update archive and appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set +x
+          set -euo pipefail
+          bash scripts/release.sh
+
+      - name: Publish only the complete verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.visibility')" == "public" ]] || { printf 'The anonymous update feed requires a public release repository.\n' >&2; exit 1; }
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' \
+            > "$RUNNER_TEMP/published-release-tags.txt"
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          candidate = tuple(map(int, os.environ['WORKFLOW_BUILD_NUMBER'].split('.')))
+          tags = pathlib.Path(os.environ['RUNNER_TEMP'], 'published-release-tags.txt').read_text().splitlines()
+          for tag in tags:
+              match = re.fullmatch(r'build-([1-9][0-9]*)\.([1-9][0-9]*)', tag)
+              if not match:
+                  raise SystemExit('Hay una release estable con numeración desconocida. Revisala antes de cambiar latest.')
+              if tuple(map(int, match.groups())) >= candidate:
+                  raise SystemExit('Ya se publicó un build igual o posterior. Ejecutá el workflow sobre main actual; no se retrocederá el feed.')
+          PY
+
+          archive="dist/release/Workflow-Browser-${WORKFLOW_BUILD_NUMBER}-arm64.zip"
+          feed="dist/release/appcast.xml"
+          checksums="dist/release/SHA256SUMS"
+          for asset in "$archive" "$feed" "$checksums"; do
+            [[ -f "$asset" && ! -L "$asset" && -s "$asset" ]] || { printf 'Missing or invalid release asset: %s\n' "$asset" >&2; exit 1; }
+          done
+
+          # Explicit paths prevent accidental uploads of a temporary signing key.
+          # A failed upload leaves only a draft; latest is changed at the end.
+          gh release create "$RELEASE_TAG" "$archive" "$feed" "$checksums" \
+            --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "Workflow Browser $WORKFLOW_VERSION ($WORKFLOW_BUILD_NUMBER)" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft \
+            > "$RUNNER_TEMP/draft-release.json"
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+
+          release = json.loads(pathlib.Path(os.environ['RUNNER_TEMP'], 'draft-release.json').read_text())
+          names = [f'Workflow-Browser-{os.environ["WORKFLOW_BUILD_NUMBER"]}-arm64.zip', 'appcast.xml', 'SHA256SUMS']
+          expected = {name: pathlib.Path('dist/release', name).stat().st_size for name in names}
+          actual = {asset['name']: asset['size'] for asset in release['assets']}
+          if not release['isDraft'] or actual != expected or len(release['assets']) != len(expected):
+              raise SystemExit('Los archivos remotos no coinciden. La release se conserva como borrador.')
+          PY
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          {
+            printf '## Workflow Browser publicado\n\n'
+            printf 'Versión: **%s**, build **%s**.\n\n' "$WORKFLOW_VERSION" "$WORKFLOW_BUILD_NUMBER"
+            printf '[Ver release](https://github.com/%s/releases/tag/%s)\n' "$GITHUB_REPOSITORY" "$RELEASE_TAG"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,6 @@
+Workflow Browser 0.2
+Swift 6.0.3 — frontend -parse -swift-version 5 -target arm64-apple-macosx14.0
+Archivos nativos: 14
+Helper CryptoKit: 1 archivo
+Salida: 0
+Esto analiza sintaxis; no comprueba tipos ni SDK macOS.
