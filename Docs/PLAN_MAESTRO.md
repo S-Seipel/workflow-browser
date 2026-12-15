@@ -1,8 +1,8 @@
 # Workflow Browser para Mac — Plan maestro
 
 **Fecha:** 15 de diciembre de 2026  
-**Estado:** base 0.2 en preparación, con nombre Workflow Browser, repositorio GitHub elegido e integración de actualizaciones firmadas. Accesos, autocompletado y mediciones de rendimiento siguen pendientes.  
-**Versión:** 1.3, con repositorio, publicación desde main y actualización dentro de la app.
+**Estado:** app nativa abierta en la Mac, primera release firmada publicada y acceso Google persistente confirmado. Autocompletado de Apple Passwords no implementado; otras cuentas y mediciones de recursos pendientes.  
+**Versión:** 1.4, con resultados nativos y primera release 0.2.1 (build 1.2).
 
 ## 1. Qué vamos a construir
 
@@ -437,7 +437,7 @@ La primera prueba nativa debe priorizar Contraseñas de Apple y los accesos requ
 
 La acompañará una matriz con resultados reales: funciona, funciona con una condición aceptada o bloquea el proyecto. Solo después de esa comprobación se cerrará la arquitectura y se desarrollará la interfaz completa.
 
-## 14. Avance de implementación — Workflows 0.1
+## 14. Registro inicial de implementación — Workflows 0.1
 
 Se creó un proyecto Swift Package autónomo con interfaz SwiftUI/AppKit y motor WKWebView. Contiene el núcleo de perfiles/workflows/pestañas, organización persistente, retención global, navegación, manejo inicial de ventanas de acceso, archivos, reglas iniciales de bloqueo, ajustes y herramientas de validación.
 
@@ -451,7 +451,7 @@ Este avance inicia la fase 1 y prepara parte de la base de la fase 2. No cierra 
 
 El paquete contiene README, Iniciar.command, scripts para construir dist/Workflows.app, fixtures locales y una matriz de compatibilidad marcada con los casos todavía no ejecutados. El siguiente paso operativo es compilar y correr ese paquete en la MacBook Air M4.
 
-## 15. Workflow Browser 0.2 — GitHub y actualizaciones
+## 15. Preparación de Workflow Browser 0.2 — GitHub y actualizaciones
 
 El usuario pidió el nombre Workflow Browser y conectar el proyecto con `S-Seipel/workflow-browser`. También pidió que cada push a `main` publique una nueva release y permita actualizar desde la aplicación. Aclaró que las subidas deben hacerse desde su Mac como S-Seipel, con autor Santiago Seipel. No se realizó ninguna escritura remota exitosa durante esta preparación.
 
@@ -464,6 +464,18 @@ La configuración inicial completa se ejecuta con `bash Configurar.command` desd
 La app mantiene el identificador `local.workflows.browser`, la carpeta de datos y los identificadores de perfiles de la primera versión. El cambio de nombre y la sustitución del bundle no deben crear perfiles nuevos ni borrar sesiones.
 
 La firma de actualizaciones de Sparkle no equivale a Developer ID ni a notarización de Apple. El prototipo continúa con firma ad hoc. La prueba de instalar una versión nueva, cancelar un cierre con actividad y recuperar la organización requiere ejecutar las dos versiones en macOS. Agregar el pipeline y el actualizador no sustituye esa comprobación.
+
+## 16. Resultado de la primera publicación y correcciones posteriores
+
+El 15 de diciembre de 2026, el usuario compiló y abrió la app en su Mac. El commit [423e0fa](https://github.com/S-Seipel/workflow-browser/commit/423e0fa7b491b696d7b604e9b9b01b2f86bf85e3) tiene autor y committer Santiago Seipel. GitHub Actions pasó 36 pruebas XCTest, compilación y empaquetado en macOS ARM64. El reintento iniciado por S-Seipel terminó con la [release 0.2.1, build 1.2](https://github.com/S-Seipel/workflow-browser/releases/tag/build-1.2) publicada. Los pendientes nativos de las secciones históricas 14 y 15 quedan actualizados por este resultado.
+
+El usuario confirmó Google conectado después de cerrar con ⌘Q y reabrir. ChatGPT, LinkedIn, GitHub, separación de varias cuentas y medición con 25–35 pestañas siguen como pruebas distintas. No se adjudica una mejora de RAM frente a Chrome sin medirla.
+
+La revisión posterior detectó que los cambios continuos de título podían aplazar indefinidamente el guardado y la liberación de vistas. La corrección mantiene el primer plazo pendiente. También unifica la protección de cargas y ventanas vinculadas para las acciones manuales, y permite liberar pestañas abiertas sin opener cuando se confirma que no conservan relación con la ventana de origen. Los resultados y sus límites están en [ESTADO_ACTUAL.md](ESTADO_ACTUAL.md).
+
+`Publicar.command` simplifica las publicaciones desde la Mac como S-Seipel, sin volver a configurar claves ni reemplazar la app en ejecución. Cada push vuelve a pasar la validación nativa antes de publicar. La instalación desde la app requiere su comprobación real en la Mac.
+
+El autocompletado integrado de Contraseñas de Apple continúa **no implementado**; abrir el gestor no satisface ese requisito. Las passkeys generales requieren la capacidad administrada de Apple y una organización del Apple Developer Program [7]. No se cambió el gestor solicitado ni se afirma que el plan completo esté cerrado mientras subsista esta limitación.
 
 ## Fuentes primarias
 

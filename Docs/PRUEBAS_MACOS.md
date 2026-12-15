@@ -1,6 +1,6 @@
 # Validación de Workflow Browser en macOS
 
-**Estado inicial:** los pasos de aplicación nativa de esta guía están pendientes. En Linux se ejecutaron realmente **36 pruebas XCTest del núcleo con Swift 6.0.3, con cero fallos**, además de las comprobaciones de scripts y del servidor estático. No se simularon pruebas Swift con Python. El código dentro de `#if os(macOS)` se excluyó y no se comprobó contra el SDK de Apple.
+**Estado actualizado:** la app compiló y abrió en la Mac del usuario; la [primera ejecución publicada de CI](https://github.com/S-Seipel/workflow-browser/actions/runs/49589884354) pasó 36 pruebas XCTest, compilación y empaquetado en macOS ARM64. Google conserva la sesión tras ⌘Q y reapertura, según la confirmación del usuario. Las casillas restantes son un protocolo de aceptación y no se consideran aprobadas por esos dos resultados. Las correcciones posteriores se documentan en [ESTADO_ACTUAL.md](ESTADO_ACTUAL.md).
 
 ## 1. Compilar y abrir
 
@@ -13,8 +13,8 @@ Registrá modelo del Mac, chip, RAM, versión de macOS y versión de Swift. Para
 
 Si sólo tenés Command Line Tools, podés compilar y abrir con `bash Iniciar.command`. En ese caso registrá las pruebas locales como **no ejecutadas**, no como aprobadas; GitHub Actions debe ejecutar la suite antes de publicar. La [guía de compilación](BUILD.md) describe la diferencia.
 
-- [ ] Las pruebas de `WorkflowsCoreTests` pasan y el ejecutable compila.
-- [ ] La firma local se verifica y se crea `dist/Workflow Browser.app`.
+- [x] La base publicada pasó `WorkflowsCoreTests` (36/36) y compiló el ejecutable en CI macOS ARM64. Repetir CI para cada cambio posterior.
+- [x] La base publicada produjo el bundle y verificó su firma ad hoc en CI; la app local abrió en la Mac del usuario.
 - [ ] La ventana muestra workflows a la izquierda, pestañas en el centro y perfiles a la derecha.
 - [ ] Una copia de la app funciona sin acceso al `.build` que la produjo, incluidos sus recursos de bloqueo.
 
@@ -53,7 +53,8 @@ El fixture guarda únicamente dos claves propias de `localStorage`, una marca y 
 
 - [ ] `⌘L`, `⌘T`, `⌘W`, `⌘⇧T` y `⌘R` funcionan sin activar comandos de otra ventana.
 - [ ] «Abrir enlace con target="_blank"» crea una pestaña en el mismo perfil.
-- [ ] «Solicitar ventana con window.open» crea una pestaña en el mismo perfil.
+- [ ] «Solicitar ventana sin opener» crea una pestaña en el mismo perfil.
+- [ ] «Solicitar ventana vinculada con opener» mantiene la relación con la pestaña de origen; el destino muestra «Con vínculo a la ventana de origen».
 - [ ] Las dos páginas de destino muestran la misma marca ficticia que su origen.
 - [ ] «Ir al destino en esta pestaña», Atrás y Adelante funcionan mientras la vista se conserva.
 - [ ] El selector permite elegir `Fixtures/upload-example.txt` y cancelar sin errores.
@@ -80,6 +81,19 @@ La página del fixture solo observa metadatos de la selección; no lee contenido
 
 El contador de timers y el tiempo de reloj muestran cosas diferentes. WebKit puede limitar o suspender timers de páginas inactivas. No exijas un incremento por segundo ni deduzcas RAM liberada a partir de un único contador. La liberación de una vista recarga su URL al volver; no restaura su estado JavaScript ni la pila de historial anterior.
 
+### Actualizaciones continuas y ventanas independientes
+
+1. Creá varias pestañas ordinarias; fijá retención en una. En la última, activá **Cambiar el título cada 100 ms** y dejala visible.
+2. Las otras vistas antiguas deben quedar guardadas aunque el título siga cambiando. La ventana de planificación es de 0,8 segundos; esperá unos segundos de margen para observarla.
+3. En la carpeta de datos, verificá que `workspace.json` cambie mientras el contador avanza. El guardado agrupa cambios cada 0,4 segundos como máximo de planificación, sin aplazarlos por cada actualización. No se promete ese tiempo ante bloqueo del hilo principal o disco.
+4. Detené el título y abrí el enlace `target="_blank"` sin opener. El destino debe mostrar «Sin vínculo con la ventana de origen». Tras terminar la carga y quedar inactivo, cuenta como pestaña ordinaria para la retención.
+5. Abrí la ventana vinculada con opener. Ambas vistas permanecen protegidas mientras exista el vínculo. Cerrá el destino con su botón; la vista de origen vuelve a su política habitual.
+
+- [ ] Un título que cambia continuamente no bloquea el guardado ni la liberación de otras vistas.
+- [ ] Un enlace sin opener no protege indefinidamente las dos vistas.
+- [ ] Una ventana vinculada conserva su relación y protección hasta cerrarse.
+- [ ] «Guardar y liberar memoria» y «Pausar workflow» solicitan confirmación si hay una carga o una ventana vinculada, igual que las otras actividades protegidas.
+
 ### Excepciones explícitas y formularios
 
 1. En una pestaña, elegí «Proteger contra recarga». Comprobá que no se libera al exceder el objetivo.
@@ -90,7 +104,7 @@ El contador de timers y el tiempo de reloj muestran cosas diferentes. WebKit pue
 - [ ] Las pestañas protegidas y las que se mantienen activas quedan fuera de la liberación automática.
 - [ ] El formulario editado activa la protección conservadora del documento.
 - [ ] El objetivo de retención puede superarse por estas excepciones; el diagnóstico permite reconocerlo.
-- [ ] «Guardar y liberar memoria» no libera la pestaña activa o una pestaña protegida.
+- [ ] «Guardar y liberar memoria» no libera la pestaña activa y solicita confirmación antes de liberar una protegida.
 
 El detector se basa en señales observables. Los trabajos de JavaScript, las respuestas en streaming o los formularios en marcos ajenos requieren comprobaciones específicas. Elegí «Mantener activa» para un trabajo que deba continuar y validá su caso real. El fixture no contiene campos de contraseña.
 
@@ -118,7 +132,7 @@ La prueba de corrupción debe hacerse solo con datos de prueba y con la app cerr
 
 Ejecutá cada fila de [COMPATIBILIDAD.md](COMPATIBILIDAD.md) y registrá su resultado. Google, ChatGPT, LinkedIn y GitHub deben probarse tanto en la primera autenticación como después de reabrir la app y cambiar de workflow.
 
-Para Apple Passwords, separá dos resultados: que el botón abra el gestor y que el sistema ofrezca autocompletado dentro de esta app. Las passkeys requieren otra prueba. Ninguno está demostrado por la firma ad hoc ni por cargar un formulario.
+El botón de Apple Passwords abre el gestor; esta versión no implementa autocompletado integrado. Las passkeys generales requieren la autorización de Apple explicada en la matriz. No registrar esos requisitos como aprobados por abrir el gestor.
 
 Para desarrollo, activá «Permitir inspección web» y usá la ayuda del inspector para localizar la página en Desarrollo de Safari. La implementación permite inspección externa; no incorpora un panel propio.
 
@@ -134,6 +148,6 @@ Para desarrollo, activá «Permitir inspección web» y usá la ayuda del inspec
 | Servidor real: cuatro rutas fuera del fixture | Rechazadas con 404 |
 | Servidor real: POST, PUT y DELETE | Rechazados con 405 |
 | Núcleo en Swift 6.0.3 Linux | **36 pruebas XCTest reales, 0 fallos**: 14 de estado, 6 de retención, 9 de persistencia y 7 de URLs |
-| Compilación con SDK de macOS, firma, UI y servicios reales | **No ejecutados; requieren macOS** |
+| Comprobaciones fuera de Linux | La base publicada compiló, pasó 36 pruebas y verificó su firma en CI macOS. El usuario abrió la app y confirmó Google. El resto se registra en COMPATIBILIDAD.md. |
 
 El comando real fue `swift test --jobs 2` usando la toolchain oficial instalada en scratch. [VALIDACION_CORE_LINUX.txt](VALIDACION_CORE_LINUX.txt) incluye la salida íntegra, versión y fingerprint de la firma PGP verificada. La rama de Linux del producto no comprueba las APIs de los bloques exclusivos de macOS.

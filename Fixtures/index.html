@@ -51,6 +51,9 @@
           <button id="toggle-animation" class="secondary" type="button" aria-pressed="false">Activar animación JavaScript leve</button>
           <div class="animation-track" aria-hidden="true"><span id="animation-dot"></span></div>
           <p>Fotogramas calculados: <output id="frames">0</output></p>
+          <button id="toggle-title" class="secondary" type="button" aria-pressed="false">Cambiar el título cada 100 ms</button>
+          <p>Cambios de título: <output id="title-changes">0</output></p>
+          <p class="hint">Dejá esta pestaña activa: las actualizaciones continuas del título no deben aplazar el guardado ni la liberación de otras pestañas.</p>
           <h3>Últimos eventos</h3>
           <ol id="events" class="events" aria-label="Últimos eventos del documento"></ol>
           <p class="hint">Un formulario modificado o una pestaña protegida pueden impedir su descarga. Comprobá ese estado también en la interfaz nativa.</p>
@@ -79,7 +82,8 @@
           <p>Ambas acciones deberían abrir una pestaña y conservar el perfil actual. La página de destino muestra la marca del mismo origen.</p>
           <div class="actions vertical">
             <a class="button-link" href="popup.html?source=target-blank" target="_blank" rel="noopener">Abrir enlace con target="_blank"</a>
-            <button id="open-popup" class="secondary" type="button">Solicitar ventana con window.open</button>
+            <button id="open-popup" class="secondary" type="button">Solicitar ventana sin opener</button>
+            <button id="open-linked-popup" class="secondary" type="button">Solicitar ventana vinculada con opener</button>
           </div>
           <p id="popup-status" class="status" role="status">Esperando una acción.</p>
         </section>

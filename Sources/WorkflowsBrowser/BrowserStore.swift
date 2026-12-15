@@ -23,8 +23,8 @@ final class BrowserStore: ObservableObject {
     private var sessions: [UUID: WebSession] = [:]
     private var dataStores: [UUID: WKWebsiteDataStore] = [:]
     private var activeTabID: UUID?
-    private var pendingSave: DispatchWorkItem?
-    private var pendingTrim: DispatchWorkItem?
+    private let persistenceWork = CoalescedWork(delay: 0.4)
+    private let resourceTrimWork = CoalescedWork(delay: 0.8)
     private var pressureSource: DispatchSourceMemoryPressure?
     private var memoryPressure: MemoryPressure = .normal
     private var lastSaveFailed = false
@@ -58,7 +58,7 @@ final class BrowserStore: ObservableObject {
         Descargas en curso: \(downloads.activeCount)
         Bloqueo: \(blocker.status)
         Persistencia: \(isPersistenceBlocked ? "requiere recuperación" : (lastSaveFailed ? "error de escritura" : "disponible"))
-        Contraseñas de Apple: integración pendiente de validación.
+        Contraseñas de Apple: acceso al gestor; autocompletado no implementado.
         Accesos a servicios: requieren prueba en esta Mac.
         Las cantidades de vistas no son una medición de RAM.
         """
@@ -253,6 +253,17 @@ final class BrowserStore: ObservableObject {
         }
     }
 
+    func sessionHasNoOpener(_ session: WebSession) {
+        guard sessions[session.id] === session, let parentID = session.parentTabID else { return }
+        session.parentTabID = nil
+        let parent = sessions[parentID]
+        parent?.childTabIDs.remove(session.id)
+        updateSessionPolicies()
+        session.refresh()
+        parent?.refresh()
+        scheduleResourceTrim()
+    }
+
     func sessionDidUpdate(_ session: WebSession) {
         guard sessions[session.id] === session, let location = state.location(of: session.id) else { return }
         let safeURL = session.webView.url.flatMap(URLPolicy.persistentURL)
@@ -273,7 +284,7 @@ final class BrowserStore: ObservableObject {
     private func phase(for session: WebSession) -> TabPhase {
         if session.id == activeTabID { return .active }
         if state.location(of: session.id)?.tab.keepAlive == true
-            || session.hasPlayingMedia || session.isCapturing || !session.childTabIDs.isEmpty {
+            || session.hasPlayingMedia || session.isCapturing || session.hasOpenerRelationship {
             return .background
         }
         return .paused
@@ -285,6 +296,7 @@ final class BrowserStore: ObservableObject {
             if let session = sessions[location.tab.id] {
                 var info = session.info
                 info.phase = phase(for: session)
+                info.isBusy = session.hasRetentionActivity
                 result[location.tab.id] = info
             } else {
                 result[location.tab.id] = TabRuntimeInfo(
@@ -312,21 +324,20 @@ final class BrowserStore: ObservableObject {
         for session in sessions.values {
             guard let tab = state.location(of: session.id)?.tab else { continue }
             session.configure(
-                keepAlive: tab.keepAlive || !session.childTabIDs.isEmpty,
+                keepAlive: tab.keepAlive || session.hasOpenerRelationship,
                 inspectable: state.settings.inspectorEnabled
             )
         }
     }
 
     func scheduleResourceTrim() {
-        pendingTrim?.cancel()
-        let work = DispatchWorkItem { [weak self] in self?.trimResources() }
-        pendingTrim = work
         // Allows navigation/activity events and the view detachment to settle.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: work)
+        // Further events keep this deadline instead of postponing it forever.
+        resourceTrimWork.schedule { [weak self] in self?.trimResources() }
     }
 
     private func trimResources() {
+        resourceTrimWork.cancel()
         let candidates = sessions.values.compactMap { session -> RetentionCandidate? in
             guard let tab = state.location(of: session.id)?.tab else { return nil }
             return RetentionCandidate(
@@ -334,7 +345,7 @@ final class BrowserStore: ObservableObject {
                 lastUsedAt: session.lastUsedAt,
                 isProtected: tab.isProtected,
                 keepAlive: tab.keepAlive,
-                isBusy: session.hasOngoingActivity || session.webView.isLoading || session.parentTabID != nil
+                isBusy: session.hasRetentionActivity
             )
         }
         let evictions = RetentionPolicy.evictions(
@@ -353,7 +364,7 @@ final class BrowserStore: ObservableObject {
         guard let session = sessions[id] else { return }
         let protected = state.location(of: id)?.tab.isProtected == true
             || state.location(of: id)?.tab.keepAlive == true
-        if session.hasOngoingActivity || protected {
+        if session.hasRetentionActivity || protected {
             guard confirm("Liberar esta página", detail: "Hay actividad o protección en esta pestaña. Se recargará al volver y podría perder contenido sin guardar.", action: "Liberar") else { return }
         }
         discard(id)
@@ -365,7 +376,7 @@ final class BrowserStore: ObservableObject {
         let ids = workflow.tabs.map(\.id).filter { $0 != activeTabID && sessions[$0] != nil }
         guard !ids.isEmpty else { banner = "No hay otras páginas cargadas en este workflow."; return }
         let risky = ids.contains { id in
-            sessions[id]?.hasOngoingActivity == true
+            sessions[id]?.hasRetentionActivity == true
                 || state.location(of: id)?.tab.isProtected == true
                 || state.location(of: id)?.tab.keepAlive == true
         }
@@ -410,15 +421,11 @@ final class BrowserStore: ObservableObject {
     }
 
     private func schedulePersistence() {
-        pendingSave?.cancel()
-        let work = DispatchWorkItem { [weak self] in self?.persistNow() }
-        pendingSave = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: work)
+        persistenceWork.schedule { [weak self] in self?.persistNow() }
     }
 
     private func persistNow() {
-        pendingSave?.cancel()
-        pendingSave = nil
+        persistenceWork.cancel()
         guard !isPersistenceBlocked else { return }
         do {
             try snapshotStore.save(state)
@@ -458,7 +465,7 @@ final class BrowserStore: ObservableObject {
         if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Passwords") {
             NSWorkspace.shared.open(url)
         } else {
-            banner = "Abrí Contraseñas desde Aplicaciones. La integración automática todavía necesita validación."
+            banner = "Abrí Contraseñas desde Aplicaciones. El autocompletado de Contraseñas de Apple no está implementado."
         }
     }
 
@@ -495,7 +502,7 @@ final class BrowserStore: ObservableObject {
             guard size <= 8_000_000 else { banner = "El archivo de organización es demasiado grande."; return }
             let imported = try SnapshotStore.decode(Data(contentsOf: url))
             guard confirm("Importar organización", detail: "Esto reemplaza los perfiles y workflows de la organización actual. Las páginas se recargarán. Se conserva una copia de los metadatos anteriores.", action: "Importar") else { return }
-            pendingSave?.cancel()
+            persistenceWork.cancel()
             try snapshotStore.save(imported)
             Array(sessions.keys).forEach(discard)
             state = imported

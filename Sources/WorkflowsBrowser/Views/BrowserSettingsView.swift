@@ -142,11 +142,11 @@ struct BrowserSettingsView: View {
                 HStack {
                     Text("Apple Passwords")
                     Spacer()
-                    Text("Validación pendiente")
+                    Text("Acceso al gestor")
                         .font(.caption)
                         .foregroundStyle(.orange)
                 }
-                Text("El autocompletado dentro del navegador debe verificarse en tu Mac. Abrir el gestor del sistema no lo integra automáticamente.")
+                Text("El botón abre Contraseñas de macOS. Esta versión no incorpora autocompletado integrado.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Button("Abrir contraseñas de macOS") { store.openPasswordsApp() }

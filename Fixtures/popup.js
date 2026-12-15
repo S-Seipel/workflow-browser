@@ -6,10 +6,15 @@
   const labels = {
     "target-blank": "Enlace con target=_blank",
     "window-open": "Solicitud window.open",
+    "linked-popup": "Ventana vinculada con opener",
     "same-tab": "Navegación en la misma pestaña"
   };
   document.getElementById("current-origin").textContent = location.origin;
   document.getElementById("source").textContent = labels[source] || "Apertura directa";
+  document.getElementById("opener-state").textContent = window.opener === null ? "Sin vínculo con la ventana de origen" : "Con vínculo a la ventana de origen";
+  document.getElementById("close-popup").addEventListener("click", function () {
+    window.close();
+  });
 
   function showMarker() {
     try {

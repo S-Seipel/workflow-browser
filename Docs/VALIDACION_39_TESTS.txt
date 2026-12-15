@@ -1,0 +1,106 @@
+Swift 6.0.3 · Linux · suite real en copia temporal del proyecto
+La integración WebKit/macOS no se compila en Linux.
+
+[0/1] Planning build
+Test Suite 'All tests' started at 2026-12-15 19:46:18.319
+Test Suite 'debug.xctest' started at 2026-12-15 19:46:18.320
+Test Suite 'BrowserStateTests' started at 2026-12-15 19:46:18.320
+Test Case 'BrowserStateTests.testClosingLastTabLeavesEmptyWorkflowAndReopenRestoresIdentity' started at 2026-12-15 19:46:18.320
+Test Case 'BrowserStateTests.testClosingLastTabLeavesEmptyWorkflowAndReopenRestoresIdentity' passed (0.002 seconds)
+Test Case 'BrowserStateTests.testCreatingContextSelectsItAndCreatesAnIndependentStore' started at 2026-12-15 19:46:18.322
+Test Case 'BrowserStateTests.testCreatingContextSelectsItAndCreatesAnIndependentStore' passed (0.001 seconds)
+Test Case 'BrowserStateTests.testDeletingOnlyVisibleWorkflowUnarchivesSurvivingContext' started at 2026-12-15 19:46:18.323
+Test Case 'BrowserStateTests.testDeletingOnlyVisibleWorkflowUnarchivesSurvivingContext' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testDeletingProfileRemovesItsClosedTabHistory' started at 2026-12-15 19:46:18.323
+Test Case 'BrowserStateTests.testDeletingProfileRemovesItsClosedTabHistory' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testDuplicatedWorkflowHasFreshIdentitiesAndNoLiveWorkFlags' started at 2026-12-15 19:46:18.323
+Test Case 'BrowserStateTests.testDuplicatedWorkflowHasFreshIdentitiesAndNoLiveWorkFlags' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testLastProfileWorkflowAndVisibleWorkflowAreRetained' started at 2026-12-15 19:46:18.324
+Test Case 'BrowserStateTests.testLastProfileWorkflowAndVisibleWorkflowAreRetained' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testMoveAcrossProfilesChangesOwnershipWithoutChangingStores' started at 2026-12-15 19:46:18.324
+Test Case 'BrowserStateTests.testMoveAcrossProfilesChangesOwnershipWithoutChangingStores' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testReopenAfterDeletingWorkflowStaysInOriginalProfile' started at 2026-12-15 19:46:18.324
+Test Case 'BrowserStateTests.testReopenAfterDeletingWorkflowStaysInOriginalProfile' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testSettingsNormalizeHostsAndRejectNegativeRetention' started at 2026-12-15 19:46:18.325
+Test Case 'BrowserStateTests.testSettingsNormalizeHostsAndRejectNegativeRetention' passed (0.001 seconds)
+Test Case 'BrowserStateTests.testStarterHasIndependentDataStoresAndValidSelections' started at 2026-12-15 19:46:18.325
+Test Case 'BrowserStateTests.testStarterHasIndependentDataStoresAndValidSelections' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testSwitchingProfilesPreservesEachSelectedWorkflowAndTab' started at 2026-12-15 19:46:18.325
+Test Case 'BrowserStateTests.testSwitchingProfilesPreservesEachSelectedWorkflowAndTab' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testTransientNavigationDoesNotReplaceRestorableAddress' started at 2026-12-15 19:46:18.326
+Test Case 'BrowserStateTests.testTransientNavigationDoesNotReplaceRestorableAddress' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testValidationRejectsDuplicateIdentifiersAndSharedOrZeroDataStores' started at 2026-12-15 19:46:18.326
+Test Case 'BrowserStateTests.testValidationRejectsDuplicateIdentifiersAndSharedOrZeroDataStores' passed (0.0 seconds)
+Test Case 'BrowserStateTests.testValidationRejectsForeignSelectionsAndUnsafeImportedURLs' started at 2026-12-15 19:46:18.326
+Test Case 'BrowserStateTests.testValidationRejectsForeignSelectionsAndUnsafeImportedURLs' passed (0.0 seconds)
+Test Suite 'BrowserStateTests' passed at 2026-12-15 19:46:18.327
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'CoalescedWorkTests' started at 2026-12-15 19:46:18.327
+Test Case 'CoalescedWorkTests.testAnActionCanRequestTheNextPass' started at 2026-12-15 19:46:18.327
+Test Case 'CoalescedWorkTests.testAnActionCanRequestTheNextPass' passed (0.0 seconds)
+Test Case 'CoalescedWorkTests.testCancellationCannotConsumeAReplacementRequest' started at 2026-12-15 19:46:18.327
+Test Case 'CoalescedWorkTests.testCancellationCannotConsumeAReplacementRequest' passed (0.0 seconds)
+Test Case 'CoalescedWorkTests.testContinuousChangesKeepFirstDeadlineAndConsumeLatestState' started at 2026-12-15 19:46:18.327
+Test Case 'CoalescedWorkTests.testContinuousChangesKeepFirstDeadlineAndConsumeLatestState' passed (0.0 seconds)
+Test Suite 'CoalescedWorkTests' passed at 2026-12-15 19:46:18.327
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RetentionPolicyTests' started at 2026-12-15 19:46:18.327
+Test Case 'RetentionPolicyTests.testDuplicateCandidateCannotBypassAnExemptionOrBeEvictedTwice' started at 2026-12-15 19:46:18.327
+Test Case 'RetentionPolicyTests.testDuplicateCandidateCannotBypassAnExemptionOrBeEvictedTwice' passed (0.001 seconds)
+Test Case 'RetentionPolicyTests.testGlobalNormalBudgetKeepsActiveAndThreeMostRecentInactiveTabs' started at 2026-12-15 19:46:18.328
+Test Case 'RetentionPolicyTests.testGlobalNormalBudgetKeepsActiveAndThreeMostRecentInactiveTabs' passed (0.0 seconds)
+Test Case 'RetentionPolicyTests.testMemoryPressureShrinksInactiveBudget' started at 2026-12-15 19:46:18.328
+Test Case 'RetentionPolicyTests.testMemoryPressureShrinksInactiveBudget' passed (0.0 seconds)
+Test Case 'RetentionPolicyTests.testProtectedBusyAndKeepAliveTabsSurviveCriticalPressure' started at 2026-12-15 19:46:18.329
+Test Case 'RetentionPolicyTests.testProtectedBusyAndKeepAliveTabsSurviveCriticalPressure' passed (0.002 seconds)
+Test Case 'RetentionPolicyTests.testTiesAreDeterministicAndNegativeBudgetDoesNotCrash' started at 2026-12-15 19:46:18.330
+Test Case 'RetentionPolicyTests.testTiesAreDeterministicAndNegativeBudgetDoesNotCrash' passed (0.0 seconds)
+Test Case 'RetentionPolicyTests.testWarningDoesNotIncreaseAnAlreadySmallerBudget' started at 2026-12-15 19:46:18.331
+Test Case 'RetentionPolicyTests.testWarningDoesNotIncreaseAnAlreadySmallerBudget' passed (0.0 seconds)
+Test Suite 'RetentionPolicyTests' passed at 2026-12-15 19:46:18.331
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'SnapshotStoreTests' started at 2026-12-15 19:46:18.331
+Test Case 'SnapshotStoreTests.testAbsentDocumentAndAtomicRoundTripWithSharedExportFormat' started at 2026-12-15 19:46:18.331
+Test Case 'SnapshotStoreTests.testAbsentDocumentAndAtomicRoundTripWithSharedExportFormat' passed (0.003 seconds)
+Test Case 'SnapshotStoreTests.testCorruptPrimaryCannotBeOverwrittenByFallbackState' started at 2026-12-15 19:46:18.334
+Test Case 'SnapshotStoreTests.testCorruptPrimaryCannotBeOverwrittenByFallbackState' passed (0.001 seconds)
+Test Case 'SnapshotStoreTests.testExplicitRecoveryPreservesExactOriginalBytes' started at 2026-12-15 19:46:18.335
+Test Case 'SnapshotStoreTests.testExplicitRecoveryPreservesExactOriginalBytes' passed (0.002 seconds)
+Test Case 'SnapshotStoreTests.testFutureSchemaIsRejectedBeforeDecodingOrReplacingItsContents' started at 2026-12-15 19:46:18.337
+Test Case 'SnapshotStoreTests.testFutureSchemaIsRejectedBeforeDecodingOrReplacingItsContents' passed (0.001 seconds)
+Test Case 'SnapshotStoreTests.testImportValidationRejectsDuplicateIdentifiers' started at 2026-12-15 19:46:18.338
+Test Case 'SnapshotStoreTests.testImportValidationRejectsDuplicateIdentifiers' passed (0.0 seconds)
+Test Case 'SnapshotStoreTests.testInvalidBackupDoesNotChangePrimaryDuringRecovery' started at 2026-12-15 19:46:18.338
+Test Case 'SnapshotStoreTests.testInvalidBackupDoesNotChangePrimaryDuringRecovery' passed (0.0 seconds)
+Test Case 'SnapshotStoreTests.testInvalidInMemoryStateCannotReplaceValidDocument' started at 2026-12-15 19:46:18.339
+Test Case 'SnapshotStoreTests.testInvalidInMemoryStateCannotReplaceValidDocument' passed (0.0 seconds)
+Test Case 'SnapshotStoreTests.testMissingPrimaryWithBackupRequiresExplicitRecovery' started at 2026-12-15 19:46:18.339
+Test Case 'SnapshotStoreTests.testMissingPrimaryWithBackupRequiresExplicitRecovery' passed (0.002 seconds)
+Test Case 'SnapshotStoreTests.testSecondSavePreservesPreviousValidatedSnapshot' started at 2026-12-15 19:46:18.341
+Test Case 'SnapshotStoreTests.testSecondSavePreservesPreviousValidatedSnapshot' passed (0.001 seconds)
+Test Suite 'SnapshotStoreTests' passed at 2026-12-15 19:46:18.342
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'URLPolicyTests' started at 2026-12-15 19:46:18.342
+Test Case 'URLPolicyTests.testAddressBarResolvesSecureHostsAndLoopbackDevelopmentURLs' started at 2026-12-15 19:46:18.342
+Test Case 'URLPolicyTests.testAddressBarResolvesSecureHostsAndLoopbackDevelopmentURLs' passed (0.0 seconds)
+Test Case 'URLPolicyTests.testKnownAuthenticationSecretsAreExcludedFromDocuments' started at 2026-12-15 19:46:18.343
+Test Case 'URLPolicyTests.testKnownAuthenticationSecretsAreExcludedFromDocuments' passed (0.0 seconds)
+Test Case 'URLPolicyTests.testNavigationDoesNotExecuteExternalOrActiveContentSchemes' started at 2026-12-15 19:46:18.343
+Test Case 'URLPolicyTests.testNavigationDoesNotExecuteExternalOrActiveContentSchemes' passed (0.0 seconds)
+Test Case 'URLPolicyTests.testPersistenceRejectsNonWebSchemesAndAcceptsOnlyBlankAboutPage' started at 2026-12-15 19:46:18.343
+Test Case 'URLPolicyTests.testPersistenceRejectsNonWebSchemesAndAcceptsOnlyBlankAboutPage' passed (0.0 seconds)
+Test Case 'URLPolicyTests.testPersistenceRemovesUserInfoButKeepsOrdinaryQueriesAndHashRoutes' started at 2026-12-15 19:46:18.344
+Test Case 'URLPolicyTests.testPersistenceRemovesUserInfoButKeepsOrdinaryQueriesAndHashRoutes' passed (0.0 seconds)
+Test Case 'URLPolicyTests.testSearchTermsAreEncodedAsOneQueryValue' started at 2026-12-15 19:46:18.344
+Test Case 'URLPolicyTests.testSearchTermsAreEncodedAsOneQueryValue' passed (0.0 seconds)
+Test Case 'URLPolicyTests.testTransientNavigationRemainsUsableInMemoryButNotRestorable' started at 2026-12-15 19:46:18.344
+Test Case 'URLPolicyTests.testTransientNavigationRemainsUsableInMemoryButNotRestorable' passed (0.0 seconds)
+Test Suite 'URLPolicyTests' passed at 2026-12-15 19:46:18.344
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'debug.xctest' passed at 2026-12-15 19:46:18.344
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Suite 'All tests' passed at 2026-12-15 19:46:18.344
+	 Executed 39 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.0.3 (18c42c19cac3faf)
+✔ Test run with 0 tests passed after 0.001 seconds.

@@ -9,6 +9,9 @@
   let animationEnabled = false;
   let animationRequest = null;
   let lastFrameDisplay = 0;
+  const originalTitle = document.title;
+  let titleTimer = null;
+  let titleChanges = 0;
   const element = function (id) { return document.getElementById(id); };
 
   function recordEvent(message) {
@@ -118,6 +121,27 @@
     }
   });
 
+  element("toggle-title").addEventListener("click", function () {
+    if (titleTimer !== null) {
+      clearInterval(titleTimer);
+      titleTimer = null;
+      document.title = originalTitle;
+      element("toggle-title").textContent = "Cambiar el título cada 100 ms";
+      element("toggle-title").setAttribute("aria-pressed", "false");
+      recordEvent("Cambios continuos de título detenidos.");
+      return;
+    }
+    titleChanges = 0;
+    titleTimer = setInterval(function () {
+      titleChanges += 1;
+      document.title = "Título " + titleChanges + " · Prueba de retención";
+      element("title-changes").textContent = String(titleChanges);
+    }, 100);
+    element("toggle-title").textContent = "Detener cambios de título";
+    element("toggle-title").setAttribute("aria-pressed", "true");
+    recordEvent("Cambios de título cada 100 ms activados. Mantené esta pestaña visible y revisá las inactivas.");
+  });
+
   setInterval(function () {
     ticks += 1;
     element("ticks").textContent = String(ticks);
@@ -155,6 +179,11 @@
   element("open-popup").addEventListener("click", function () {
     window.open("popup.html?source=window-open", "_blank", "noopener,width=680,height=520");
     element("popup-status").textContent = "Solicitud enviada. Verificá que la nueva pestaña use el mismo perfil y muestre su marca.";
+  });
+
+  element("open-linked-popup").addEventListener("click", function () {
+    window.open("popup.html?source=linked-popup", "_blank", "width=680,height=520");
+    element("popup-status").textContent = "Ventana con opener solicitada. Mientras siga vinculada, ambas pestañas deben conservarse para no interrumpir su comunicación.";
   });
 
   element("local-files").addEventListener("change", function () {

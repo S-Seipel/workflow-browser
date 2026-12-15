@@ -91,7 +91,7 @@ bash scripts/build-app.sh release
 require_santiago
 unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE
 unset GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE
-git add -- .gitignore README.md Package.swift Packaging Sources Tests scripts .github Fixtures Docs Iniciar.command Configurar.command
+git add -- .gitignore README.md Package.swift Packaging Sources Tests scripts .github Fixtures Docs Iniciar.command Configurar.command Publicar.command
 if [[ -f Package.resolved ]]; then
   git add -- Package.resolved
 fi

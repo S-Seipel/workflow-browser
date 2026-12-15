@@ -19,6 +19,7 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
     private var observations: [NSKeyValueObservation] = []
     private var activityHandler: WeakActivityHandler?
     private var destroyed = false
+    private var navigationID = UUID()
 
     var isCapturing: Bool {
         webView.cameraCaptureState != .none || webView.microphoneCaptureState != .none
@@ -26,6 +27,15 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
 
     var hasOngoingActivity: Bool {
         hasEditedForm || hasPlayingMedia || isCapturing || !childTabIDs.isEmpty
+    }
+
+    var hasOpenerRelationship: Bool {
+        parentTabID != nil || !childTabIDs.isEmpty
+    }
+
+    /// One predicate for automatic retention and confirmed manual release.
+    var hasRetentionActivity: Bool {
+        hasOngoingActivity || webView.isLoading || parentTabID != nil
     }
 
     init(
@@ -71,7 +81,7 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         info.isLoading = webView.isLoading
         info.canGoBack = webView.canGoBack
         info.canGoForward = webView.canGoForward
-        info.isBusy = hasOngoingActivity || webView.isLoading
+        info.isBusy = hasRetentionActivity
         owner?.sessionDidUpdate(self)
     }
 
@@ -120,6 +130,7 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        navigationID = UUID()
         info.error = nil
         refresh()
     }
@@ -132,7 +143,24 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         refresh()
+        releaseDetachedOpenerRelationship()
         owner?.scheduleResourceTrim()
+    }
+
+    private func releaseDetachedOpenerRelationship() {
+        guard !destroyed, parentTabID != nil else { return }
+        let finishedNavigationID = navigationID
+        webView.evaluateJavaScript("window.opener !== null") { [weak self] result, error in
+            // Unknown/error/true keeps the provisional protection. Only an
+            // explicit false proves that this document has no live opener.
+            guard error == nil, let hasOpener = result as? Bool, !hasOpener else { return }
+            Task { @MainActor [weak self] in
+                guard let self, !self.destroyed,
+                      self.navigationID == finishedNavigationID,
+                      !self.webView.isLoading else { return }
+                self.owner?.sessionHasNoOpener(self)
+            }
+        }
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {

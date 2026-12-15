@@ -64,6 +64,18 @@ Cuando exista una release publicada, descargá su ZIP desde la página de Releas
 
 La app de esta distribución tiene firma **ad hoc** para uso personal. El pipeline no configura Developer ID ni notarización, por lo que macOS puede requerir autorización para la primera apertura. Apple explica los controles y las opciones del sistema en [Safely open apps on your Mac](https://support.apple.com/en-us/102445). La firma EdDSA de Sparkle autentica las actualizaciones y cumple una función distinta de la notarización de Apple.
 
+### Publicaciones siguientes
+
+Con la configuración inicial ya hecha, ejecutá desde el proyecto en tu Mac:
+
+```bash
+bash Publicar.command "fix: stabilize tab retention and workspace persistence"
+```
+
+`Publicar.command` valida el login y el ID de S-Seipel, el destino exacto, la rama y el historial remoto. Utiliza la identidad de commit Santiago Seipel solo en este repo. Ejecuta las pruebas cuando hay XCTest y compila sin reemplazar el bundle que estés usando; CI siempre exige la suite completa. Después crea el commit y hace un push normal, sin forzar el historial. Las claves existentes permanecen como estaban y el bundle se instala mediante Sparkle.
+
+El **15 de diciembre de 2026** se publicó correctamente la primera release: [0.2.1, build 1.2](https://github.com/S-Seipel/workflow-browser/releases/tag/build-1.2), desde el commit `423e0fa7b491b696d7b604e9b9b01b2f86bf85e3` de Santiago Seipel. El primer job de publicación se canceló antes de obtener un runner; el reintento iniciado por S-Seipel completó todos los pasos. [Evidencia de Actions](https://github.com/S-Seipel/workflow-browser/actions/runs/49589884354). La publicación automática la realiza `github-actions[bot]`, sin usar la cuenta Fabu48 del conector del chat.
+
 ## 3. Qué hace cada workflow
 
 `.github/workflows/release.yml` se ejecuta al hacer push a `main` o al lanzarlo manualmente.

@@ -22,7 +22,7 @@ Después de la subida abre `dist/Workflow Browser.app`. El push inicia la public
 
 Si el repositorio ya contiene trabajo que esta carpeta no tiene, el comando se detiene para integrarlo; nunca fuerza ni borra el historial remoto.
 
-**Estado de esta entrega:** el núcleo se compiló y ejecutó con **Swift 6.0.3 en Linux: 36 pruebas XCTest, 0 fallos**. La interfaz y la integración AppKit/SwiftUI/WebKit todavía requieren compilación y ejecución en un Mac. Los bloques `#if os(macOS)` se excluyeron en Linux y no se comprobaron contra el SDK de Apple. Las pruebas de servicios reales y Apple Passwords siguen pendientes. Consultá la [matriz de compatibilidad](Docs/COMPATIBILIDAD.md) antes de usarlo como navegador principal.
+**Estado comprobado al 15 de diciembre de 2026:** la app compiló y abrió en la Mac del usuario. La [ejecución de GitHub Actions](https://github.com/S-Seipel/workflow-browser/actions/runs/49589884354) pasó **36 pruebas XCTest en macOS ARM64, compilación y empaquetado**, y publicó [0.2.1, build 1.2](https://github.com/S-Seipel/workflow-browser/releases/tag/build-1.2). El usuario confirmó que Google inicia sesión y la conserva después de cerrar con ⌘Q y volver a abrir. Las correcciones posteriores de memoria y guardado se describen en [ESTADO_ACTUAL.md](Docs/ESTADO_ACTUAL.md); su validación debe distinguirse de la release ya publicada. La [matriz de compatibilidad](Docs/COMPATIBILIDAD.md) conserva los casos todavía pendientes.
 
 ## Arranque en un Mac
 
@@ -52,6 +52,14 @@ Una única configuración inicial registra la clave de firma privada como secret
 
 El feed usa HTTPS, firmas Ed25519 y verificación antes de extraer la descarga. La firma de Sparkle autentica las actualizaciones; la firma ad hoc de la app sigue siendo distinta de Developer ID y de la notarización de Apple. La instalación y el reinicio reales aún requieren prueba en macOS.
 
+## Publicar los próximos cambios desde tu Mac
+
+```bash
+bash Publicar.command "fix: stabilize tab retention and workspace persistence"
+```
+
+El comando verifica **S-Seipel**, configura el autor local **Santiago Seipel**, comprueba la compilación y ejecuta XCTest si está disponible. Después crea el commit y hace push a `main`. Compila el ejecutable sin reemplazar el bundle abierto, por lo que podés seguir usando la app. No vuelve a crear las claves. Una vez que GitHub publique, elegí **Workflow Browser → Buscar actualizaciones…**. Podés cambiar el mensaje del commit en publicaciones futuras.
+
 ## Cómo se organiza
 
 | Elemento | Comportamiento previsto en el código |
@@ -74,7 +82,7 @@ La estructura inicial incluye los perfiles Personal y Profesional con workflows 
 - Diagnóstico local, acceso a la inspección de WebKit mediante Safari y un botón para abrir el gestor de contraseñas del sistema.
 - Integración de actualizaciones con Sparkle y automatización de releases desde `main`.
 
-Estos son componentes presentes en el código; su integración gráfica está pendiente de la ejecución en macOS.
+La app ya abrió en macOS; las comprobaciones específicas de cuentas, formularios, ventanas y recursos se registran en la matriz de compatibilidad.
 
 ## Memoria y tareas en segundo plano
 
@@ -92,9 +100,9 @@ El detector de actividad observa señales de formularios y multimedia, pero no p
 
 ## Contraseñas, cuentas e inspector
 
-**Apple Passwords:** el botón abre el gestor del sistema. El autocompletado, las passkeys y su disponibilidad dentro de esta app no están validados. Abrir ese gestor no demuestra integración con `WKWebView`.
+**Apple Passwords:** el botón abre el gestor del sistema. Esta versión no incorpora autocompletado integrado. Las passkeys generales de sitios ajenos requieren una capacidad administrada de Apple; no se habilitan agregando un archivo a una app con firma ad hoc. La [matriz de compatibilidad](Docs/COMPATIBILIDAD.md) incluye el requisito y su fuente oficial.
 
-**Google, ChatGPT, LinkedIn y GitHub:** se incluyen direcciones de ejemplo, pero no se han probado inicios de sesión, OAuth, múltiples cuentas ni persistencia de autenticación. El comportamiento de cada servicio figura como pendiente en [COMPATIBILIDAD.md](Docs/COMPATIBILIDAD.md).
+**Cuentas:** Google ya fue confirmado por el usuario, incluido un cierre completo y reapertura. ChatGPT, LinkedIn, GitHub, múltiples cuentas y los flujos OAuth en ventanas vinculadas siguen pendientes de prueba con sus métodos de acceso reales. El detalle figura en [COMPATIBILIDAD.md](Docs/COMPATIBILIDAD.md).
 
 **Inspector:** activá «Permitir inspección web» en Ajustes y seguí la ayuda para abrir la página desde el menú Desarrollo de Safari. No hay un panel de inspector incrustado ni soporte implementado para extensiones de Chrome.
 
