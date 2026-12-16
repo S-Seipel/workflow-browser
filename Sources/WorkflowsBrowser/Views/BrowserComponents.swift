@@ -29,6 +29,39 @@ struct BrowserIconButton: View {
 }
 
 @MainActor
+struct BrowserRailItemButton: View {
+    let name: String
+    let detail: String
+    let isSelected: Bool
+    var isProfile = false
+    let action: () -> Void
+
+    private var initials: String {
+        let words = name.split(whereSeparator: { $0.isWhitespace })
+        if words.count == 1 { return String(words[0].prefix(2)).uppercased() }
+        return String(words.prefix(2).compactMap(\.first)).uppercased()
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Text(initials.isEmpty ? (isProfile ? "P" : "W") : initials)
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(isSelected ? Color.white : Color.secondary)
+                .frame(width: 34, height: 32)
+                .background(
+                    isSelected ? Color.indigo : Color.secondary.opacity(0.08),
+                    in: RoundedRectangle(cornerRadius: isProfile ? 10 : 6)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("\(name)\n\(detail)")
+        .accessibilityLabel("\(isProfile ? "Perfil" : "Workflow") \(name), \(detail)")
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+}
+
+@MainActor
 struct BrowserWorkflowRow: View {
     let name: String
     let detail: String
@@ -82,27 +115,29 @@ struct BrowserProfileButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 7) {
+            HStack(spacing: 10) {
                 Text(initials.isEmpty ? "P" : initials)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(isSelected ? Color.white : Color.primary)
-                    .frame(width: 35, height: 35)
-                    .background(isSelected ? Color.indigo : Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 11))
-                Text(name)
-                    .font(.system(size: 11, weight: .medium))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                Text(detail)
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
+                    .frame(width: 32, height: 32)
+                    .background(isSelected ? Color.indigo : Color.secondary.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(name)
+                        .font(.system(size: 12, weight: .medium))
+                        .lineLimit(2)
+                    Text(detail)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 5)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity)
-            .background(isSelected ? Color.indigo.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 11))
-            .contentShape(RoundedRectangle(cornerRadius: 11))
+            .padding(.horizontal, 9)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(isSelected ? Color.indigo.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 9))
+            .contentShape(RoundedRectangle(cornerRadius: 9))
         }
         .buttonStyle(.plain)
         .help(name)
@@ -124,9 +159,9 @@ struct BrowserTabButton: View {
     let close: () -> Void
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             Button(action: select) {
-                HStack(spacing: 7) {
+                HStack(spacing: 5) {
                     if isLoading {
                         ProgressView()
                             .controlSize(.mini)
@@ -135,6 +170,7 @@ struct BrowserTabButton: View {
                         Image(systemName: isPinned ? "pin.fill" : "globe")
                             .font(.system(size: 11))
                             .foregroundStyle(isSelected ? Color.indigo : Color.secondary)
+                            .frame(width: 13)
                     }
                     Text(title)
                         .font(.system(size: 12, weight: isSelected ? .medium : .regular))
@@ -147,8 +183,8 @@ struct BrowserTabButton: View {
                             .foregroundStyle(keepAlive ? Color.teal : Color.secondary)
                     }
                 }
-                .padding(.leading, 10)
-                .padding(.vertical, 10)
+                .padding(.leading, 8)
+                .frame(height: 28)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -158,20 +194,80 @@ struct BrowserTabButton: View {
                 Image(systemName: "xmark")
                     .font(.system(size: 9, weight: .medium))
                     .foregroundStyle(.secondary)
-                    .frame(width: 25, height: 28)
+                    .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .help("Cerrar pestaña")
             .accessibilityLabel("Cerrar \(title)")
         }
-        .frame(width: isPinned ? 150 : 185)
-        .background(isSelected ? Color(nsColor: .controlBackgroundColor) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+        .frame(width: isPinned ? 112 : 156, height: 28)
+        .background(isSelected ? Color(nsColor: .controlBackgroundColor) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
         .overlay {
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 6)
                 .strokeBorder(isSelected ? Color.primary.opacity(0.06) : Color.clear, lineWidth: 1)
         }
         .help("\(title)\n\(detail)")
+    }
+}
+
+@MainActor
+struct BrowserTabPreview: View {
+    let title: String
+    let address: String?
+    let detail: String
+    let isLoading: Bool
+    let isPinned: Bool
+    let isProtected: Bool
+    let keepAlive: Bool
+    let dismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(alignment: .top, spacing: 8) {
+                Text(title)
+                    .font(.system(size: 13, weight: .medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                BrowserIconButton(symbol: "xmark", label: "Cerrar detalles · Esc", action: dismiss)
+            }
+            if let address, !address.isEmpty {
+                Text(address)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
+            }
+            Label(isLoading ? "Cargando…" : detail, systemImage: isLoading ? "arrow.triangle.2.circlepath" : "circle.dotted")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+            if isPinned {
+                Label("Fijada", systemImage: "pin.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            if isProtected {
+                Label("Protegida contra recarga", systemImage: "hand.raised.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            if keepAlive {
+                Label("Se mantiene activa", systemImage: "bolt.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.teal)
+            }
+        }
+        .padding(12)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.16), radius: 12, x: 0, y: 5)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Detalles de la pestaña")
     }
 }
 

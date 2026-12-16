@@ -22,7 +22,7 @@ Después de la subida abre `dist/Workflow Browser.app`. El push inicia la public
 
 Si el repositorio ya contiene trabajo que esta carpeta no tiene, el comando se detiene para integrarlo; nunca fuerza ni borra el historial remoto.
 
-**Estado comprobado al 15 de diciembre de 2026:** la app compiló y abrió en la Mac del usuario. La [ejecución de GitHub Actions](https://github.com/S-Seipel/workflow-browser/actions/runs/49589884354) pasó **36 pruebas XCTest en macOS ARM64, compilación y empaquetado**, y publicó [0.2.1, build 1.2](https://github.com/S-Seipel/workflow-browser/releases/tag/build-1.2). El usuario confirmó que Google inicia sesión y la conserva después de cerrar con ⌘Q y volver a abrir. Las correcciones posteriores de memoria y guardado se describen en [ESTADO_ACTUAL.md](Docs/ESTADO_ACTUAL.md); su validación debe distinguirse de la release ya publicada. La [matriz de compatibilidad](Docs/COMPATIBILIDAD.md) conserva los casos todavía pendientes.
+**Estado comprobado al 15 de diciembre de 2026:** la app compiló y abrió en la Mac del usuario. La [ejecución de GitHub Actions](https://github.com/S-Seipel/workflow-browser/actions/runs/49678143298) pasó **39 pruebas XCTest en macOS ARM64, compilación y empaquetado**, y publicó [0.2.2, build 2.1](https://github.com/S-Seipel/workflow-browser/releases/tag/build-2.1), incluidas las correcciones de memoria y guardado. El usuario confirmó que Google inicia sesión y la conserva después de cerrar con ⌘Q y volver a abrir. La interfaz compacta y el ícono de esta entrega todavía requieren su nueva compilación y validación en macOS. La [matriz de compatibilidad](Docs/COMPATIBILIDAD.md) conserva los casos pendientes y [USO_DIARIO.md](Docs/USO_DIARIO.md) registra el autocompletado de Contraseñas de Apple como requisito obligatorio para reemplazar Chrome.
 
 ## Arranque en un Mac
 
@@ -59,6 +59,14 @@ bash Publicar.command "fix: stabilize tab retention and workspace persistence"
 ```
 
 El comando verifica **S-Seipel**, configura el autor local **Santiago Seipel**, comprueba la compilación y ejecuta XCTest si está disponible. Después crea el commit y hace push a `main`. Compila el ejecutable sin reemplazar el bundle abierto, por lo que podés seguir usando la app. No vuelve a crear las claves. Una vez que GitHub publique, elegí **Workflow Browser → Buscar actualizaciones…**. Podés cambiar el mensaje del commit en publicaciones futuras.
+
+## Interfaz compacta
+
+Esta entrega incorpora barras laterales de 48 puntos, con paneles de workflows y perfiles superpuestos al contenido al pasar el mouse o abrirlos mediante clic/teclado. El espacio de la página permanece fijo al expandirlos. Las pestañas usan una barra compacta con información ampliada superpuesta.
+
+El fixture permite comprobar ancho, alto, breakpoint y eventos `resize` durante el hover. El procedimiento y los pendientes para uso diario están en [USO_DIARIO.md](Docs/USO_DIARIO.md). La interfaz necesita la compilación y la prueba visual en la Mac; no se atribuye a este cambio el resultado de CI de la versión anterior.
+
+El ícono proporcionado por el usuario se conserva en `Packaging/AppIcon.webp`, junto con una copia PNG sin pérdida. El empaquetado genera las variantes normales y Retina de `AppIcon.icns` con las herramientas incluidas en macOS, antes de firmar la app. Su aparición en Dock y Finder se comprueba al instalar esta entrega.
 
 ## Cómo se organiza
 

@@ -47,6 +47,7 @@ done
 workflows_require_macos_toolchain
 
 info_plist="$WORKFLOWS_PROJECT_ROOT/Packaging/Info.plist"
+app_icon_source="$WORKFLOWS_PROJECT_ROOT/Packaging/AppIcon.png"
 dist_dir="$WORKFLOWS_PROJECT_ROOT/dist"
 app_destination="$dist_dir/Workflow Browser.app"
 stage_dir=""
@@ -54,10 +55,15 @@ previous_dir=""
 
 [[ -f "$WORKFLOWS_PROJECT_ROOT/Package.swift" ]] || workflows_fail "Falta Package.swift en la raíz del proyecto."
 [[ -f "$info_plist" ]] || workflows_fail "Falta Packaging/Info.plist."
+[[ -f "$app_icon_source" ]] || workflows_fail "Falta Packaging/AppIcon.png; no se generará una app sin su ícono."
+command -v sips >/dev/null 2>&1 || workflows_fail "Falta sips para preparar el ícono de macOS."
+command -v iconutil >/dev/null 2>&1 || workflows_fail "Falta iconutil para empaquetar el ícono de macOS."
+sips -g pixelWidth -g pixelHeight "$app_icon_source" >/dev/null
 [[ ! -L "$dist_dir" ]] || workflows_fail "dist es un enlace simbólico. Elegí un directorio real dentro del proyecto."
 plutil -lint "$info_plist"
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$info_plist")" == "WorkflowsBrowser" ]] || workflows_fail "CFBundleExecutable debe ser WorkflowsBrowser."
 [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$info_plist")" == "local.workflows.browser" ]] || workflows_fail "CFBundleIdentifier debe ser local.workflows.browser."
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$info_plist")" == "AppIcon.icns" ]] || workflows_fail "CFBundleIconFile debe ser AppIcon.icns."
 
 app_version="${WORKFLOW_VERSION:-$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$info_plist")}"
 app_build="${WORKFLOW_BUILD_NUMBER:-$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$info_plist")}"
@@ -125,6 +131,23 @@ stage_dir="$(mktemp -d "$dist_dir/.workflows-stage.XXXXXX")"
 staged_app="$stage_dir/Workflow Browser.app"
 contents_dir="$staged_app/Contents"
 mkdir -p -- "$contents_dir/MacOS" "$contents_dir/Resources" "$contents_dir/Frameworks"
+
+# The supplied artwork is preserved in Packaging/AppIcon.webp. Its lossless PNG
+# copy is used here so the build needs only Apple's built-in image tools. Generate
+# all standard and Retina representations, preserving the source transparency.
+printf 'Preparando el ícono de Workflow Browser…\n'
+app_iconset_dir="$stage_dir/AppIcon.iconset"
+mkdir -p -- "$app_iconset_dir"
+for app_icon_size in 16 32 128 256 512; do
+  sips -z "$app_icon_size" "$app_icon_size" "$app_icon_source" \
+    --out "$app_iconset_dir/icon_${app_icon_size}x${app_icon_size}.png" >/dev/null
+  app_icon_retina_size=$((app_icon_size * 2))
+  sips -z "$app_icon_retina_size" "$app_icon_retina_size" "$app_icon_source" \
+    --out "$app_iconset_dir/icon_${app_icon_size}x${app_icon_size}@2x.png" >/dev/null
+done
+iconutil --convert icns --output "$contents_dir/Resources/AppIcon.icns" "$app_iconset_dir"
+[[ -s "$contents_dir/Resources/AppIcon.icns" ]] || workflows_fail "No se generó AppIcon.icns."
+
 cp -- "$info_plist" "$contents_dir/Info.plist"
 plutil -replace CFBundleShortVersionString -string "$app_version" "$contents_dir/Info.plist"
 plutil -replace CFBundleVersion -string "$app_build" "$contents_dir/Info.plist"

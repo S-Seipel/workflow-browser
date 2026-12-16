@@ -26,6 +26,21 @@
       </section>
 
       <div class="panels">
+        <section class="panel" aria-labelledby="viewport-title">
+          <p class="section-number">00 · Paneles superpuestos</p>
+          <h2 id="viewport-title">El contenido conserva su tamaño</h2>
+          <p>Dejá quieta la ventana y fijá una referencia. Pasá el mouse por workflows, perfiles y pestañas. Al abrir o cerrar sus paneles, estas medidas deben mantenerse y el contador debe quedar en cero.</p>
+          <dl class="details">
+            <div><dt>Ancho visible</dt><dd><output id="viewport-width">—</output> px</dd></div>
+            <div><dt>Alto visible</dt><dd><output id="viewport-height">—</output> px</dd></div>
+            <div><dt>Eventos de resize</dt><dd><output id="viewport-resizes">0</output></dd></div>
+            <div><dt>Diseño de la página</dt><dd><output id="viewport-breakpoint">—</output></dd></div>
+          </dl>
+          <button id="reset-viewport" type="button">Fijar medida inicial y reiniciar contador</button>
+          <p id="viewport-status" class="status" role="status">Consultando tamaño…</p>
+          <p class="hint">Redimensionar la ventana sí debe cambiar las medidas. La prueba comprueba el espacio de la página; no mide memoria ni confirma la posición visual del panel.</p>
+        </section>
+
         <section class="panel" aria-labelledby="session-title">
           <p class="section-number">01 · Sesiones</p>
           <h2 id="session-title">Una marca por perfil</h2>

@@ -12,7 +12,41 @@
   const originalTitle = document.title;
   let titleTimer = null;
   let titleChanges = 0;
+  let viewportChanges = 0;
+  let viewportBaseline = null;
   const element = function (id) { return document.getElementById(id); };
+
+  function currentViewport() {
+    return { width: window.innerWidth, height: window.innerHeight };
+  }
+
+  function showViewport() {
+    const current = currentViewport();
+    element("viewport-width").textContent = String(current.width);
+    element("viewport-height").textContent = String(current.height);
+    element("viewport-resizes").textContent = String(viewportChanges);
+    element("viewport-breakpoint").textContent = window.matchMedia("(max-width: 720px)").matches
+      ? "Compacto: hasta 720 px" : "Amplio: más de 720 px";
+    if (viewportBaseline === null) {
+      element("viewport-status").textContent = "Fijá la medida inicial cuando la ventana esté quieta.";
+      return;
+    }
+    const unchanged = current.width === viewportBaseline.width && current.height === viewportBaseline.height;
+    element("viewport-status").textContent = unchanged && viewportChanges === 0
+      ? "Sin cambios de viewport. Abrí y cerrá los paneles para comprobar que siga así."
+      : "Se observó un cambio de tamaño. Si no redimensionaste la ventana, registrá qué panel estabas abriendo.";
+  }
+
+  element("reset-viewport").addEventListener("click", function () {
+    viewportBaseline = currentViewport();
+    viewportChanges = 0;
+    showViewport();
+  });
+  window.addEventListener("resize", function () {
+    viewportChanges += 1;
+    showViewport();
+  });
+  showViewport();
 
   function recordEvent(message) {
     const entry = document.createElement("li");

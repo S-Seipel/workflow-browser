@@ -49,6 +49,10 @@ Abrí **http://127.0.0.1:8765/** en Workflow Browser. El servidor se limita a `1
 
 El fixture guarda únicamente dos claves propias de `localStorage`, una marca y un contador. No usa cookies. Esta prueba comprueba almacenamiento local por perfil; la persistencia de autenticación real se evalúa por separado.
 
+### Paneles compactos sin cambiar el viewport
+
+Antes de comprobar pestañas, ejecutá la sección **Aceptación de la interfaz** de [USO_DIARIO.md](USO_DIARIO.md). El fixture debe mantener `innerWidth`, `innerHeight`, su breakpoint y cero eventos de resize al abrir o cerrar los paneles con la ventana quieta. Verificá también foco, cruce del cursor desde la barra al panel, menús contextuales y respuesta de la página después del cierre.
+
 ## 3. Pestañas, ventanas solicitadas y archivos
 
 - [ ] `⌘L`, `⌘T`, `⌘W`, `⌘⇧T` y `⌘R` funcionan sin activar comandos de otra ventana.
