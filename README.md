@@ -72,6 +72,8 @@ El ícono proporcionado por el usuario se conserva en `Packaging/AppIcon.webp`, 
 
 La pantalla de **Inicio** es nativa, con fondo negro, el ícono de la app, un buscador y accesos a GitHub, ChatGPT, Gmail, LinkedIn y YouTube. Se abre con **Nueva pestaña**, el botón de casa o **Navegación → Inicio (⇧⌘H)**. El botón reutiliza una pestaña de inicio del workflow actual cuando existe; las páginas web abiertas mantienen su contenido. Las búsquedas siguen usando Google y las cuentas permanecen en el perfil elegido.
 
+**Google en modo oscuro** también aplica un tema local a la portada y los resultados de Google, con texto claro y fotos sin inversión. Viene activado y se puede cambiar desde **Ajustes → Navegación → Apariencia**. La preferencia se guarda al cerrar y volver a abrir; el interruptor actualiza las páginas abiertas sin recargarlas. El tema se limita a Google Search y mantiene las sesiones de cada perfil. Alcance, pruebas y límites visuales: [GOOGLE_OSCURO.md](Docs/GOOGLE_OSCURO.md).
+
 La lista inicial de bloqueo usa reglas separadas compatibles con la sintaxis de WebKit. Antes de publicar o empaquetar se compila el JSON real mediante `WKContentRuleListStore`; un fallo detiene esa operación. El detalle y los recorridos de aceptación de esta entrega están en [INICIO_MINIMALISTA.md](Docs/INICIO_MINIMALISTA.md).
 
 | Elemento | Comportamiento previsto en el código |

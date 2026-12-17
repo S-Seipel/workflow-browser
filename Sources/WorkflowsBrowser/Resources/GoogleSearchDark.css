@@ -1,0 +1,122 @@
+/* Local, reversible Google Search palette. Only colors and decoration change.
+   No layout, text, URLs, media filters, network resources or page scripts. */
+html[data-workflow-google-search-dark="on"] {
+  color-scheme: dark !important;
+  --workflow-search-bg: #101216;
+  --workflow-search-surface: #1b1e24;
+  --workflow-search-hover: #282d36;
+  --workflow-search-text: #e8eaed;
+  --workflow-search-muted: #bdc1c6;
+  --workflow-search-link: #9bbcff;
+  --workflow-search-visited: #c7a2ed;
+  --workflow-search-border: #3a404b;
+  background-color: var(--workflow-search-bg) !important;
+  color: var(--workflow-search-text) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body {
+  background-color: var(--workflow-search-bg) !important;
+  color: var(--workflow-search-text) !important;
+}
+
+/* Google serves multiple layouts, including the simpler WebKit layout.
+   Neutralize their light container surfaces without touching embedded media
+   or background images, and let text inherit the readable page palette. */
+html[data-workflow-google-search-dark="on"] body :where(
+  div, span, p, section, article, header, main, footer, aside, nav, form,
+  fieldset, legend, label, table, thead, tbody, tfoot, tr, th, td,
+  ul, ol, li, dl, dt, dd, h1, h2, h3, h4, h5, h6, strong, em, b, i,
+  small, cite, blockquote, details, summary, dialog, a
+):where(:not(svg *, canvas *, video *, picture *)) {
+  background-color: transparent !important;
+  color: inherit !important;
+  border-color: var(--workflow-search-border) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(
+  #searchform, #appbar, #hdtb, #top_nav, #bottomads, #foot, #footer,
+  header, footer, nav
+) {
+  background-color: var(--workflow-search-bg) !important;
+  border-color: var(--workflow-search-border) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(a[href], a[href] h3) {
+  color: var(--workflow-search-link) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(a[href]:visited, a[href]:visited h3) {
+  color: var(--workflow-search-visited) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(
+  cite, small, .VuuXrf, .VwiC3b, .IsZvec, .s3v9rd, .MUxGbd,
+  [aria-disabled="true"]
+) {
+  color: var(--workflow-search-muted) !important;
+}
+
+/* Search field, buttons and native form controls. */
+html[data-workflow-google-search-dark="on"] body :where(
+  input:not([type="image"]):not([type="color"]):not([type="range"]),
+  textarea, select, button, [role="button"]
+) {
+  background-color: var(--workflow-search-surface) !important;
+  color: var(--workflow-search-text) !important;
+  border-color: var(--workflow-search-border) !important;
+  caret-color: var(--workflow-search-text) !important;
+  accent-color: var(--workflow-search-link) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(input, textarea)::placeholder {
+  color: var(--workflow-search-muted) !important;
+  opacity: 1 !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(input, textarea):-webkit-autofill {
+  -webkit-text-fill-color: var(--workflow-search-text) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--workflow-search-surface) inset !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(.RNNXgb, .A8SBwf) {
+  background-color: var(--workflow-search-surface) !important;
+  border-color: var(--workflow-search-border) !important;
+  box-shadow: none !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(.RNNXgb, .A8SBwf) :where(input, textarea, button) {
+  background-color: transparent !important;
+}
+
+/* Suggestions, AI/knowledge cards and other search surfaces. Images, SVG,
+   videos, canvas and image-backed tiles keep their original pixels/colors. */
+html[data-workflow-google-search-dark="on"] body :where(
+  .aajZCb, .UUbT9, .OBMEnb, .erkvQe, .kp-wholepage, .g-blk,
+  .related-question-pair, .xpdopen, #rhs,
+  [role="listbox"], [role="dialog"], dialog, g-card, g-inner-card
+) {
+  background-color: var(--workflow-search-surface) !important;
+  color: var(--workflow-search-text) !important;
+  border-color: var(--workflow-search-border) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(
+  [role="option"]:hover, [role="option"][aria-selected="true"],
+  button:hover, [role="button"]:hover
+) {
+  background-color: var(--workflow-search-hover) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(hr) {
+  border-color: var(--workflow-search-border) !important;
+  background-color: var(--workflow-search-border) !important;
+}
+
+html[data-workflow-google-search-dark="on"] body :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline-color: var(--workflow-search-link) !important;
+}
+
+html[data-workflow-google-search-dark="on"] ::selection {
+  background-color: #34517d !important;
+  color: #ffffff !important;
+}

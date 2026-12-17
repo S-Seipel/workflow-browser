@@ -180,6 +180,12 @@ for resource_bundle in "$bin_path"/*.bundle; do
   resource_count=$((resource_count + 1))
 done
 
+# Both files are part of the SwiftPM resource bundle and must travel with the
+# installed app, including after Sparkle replaces the old version.
+appearance_resources="$contents_dir/Resources/WorkflowsBrowser_WorkflowsBrowser.bundle"
+[[ -s "$appearance_resources/GoogleSearchAppearance.js" && -s "$appearance_resources/GoogleSearchDark.css" ]] \
+  || workflows_fail "Faltan los recursos del tema de Google en la app empaquetada."
+
 # SwiftPM can generate a Bundle.module accessor that checks Bundle.main.bundleURL
 # and an absolute .build path. AppResources.bundle first resolves the standard
 # Contents/Resources copy. Do not put bundles at the .app root: keep the normal

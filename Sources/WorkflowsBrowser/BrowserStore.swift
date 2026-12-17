@@ -54,6 +54,7 @@ final class BrowserStore: ObservableObject {
         Pausa solicitada: \(paused)
         Actividad en segundo plano: \(background)
         Presupuesto de recientes: \(state.settings.retainedTabCount)
+        Google en modo oscuro: \(state.settings.googleSearchDarkEnabled ? "activado" : "desactivado")
         Presión de memoria: \(String(describing: memoryPressure))
         Descargas en curso: \(downloads.activeCount)
         Bloqueo: \(blocker.status)
@@ -242,7 +243,11 @@ final class BrowserStore: ObservableObject {
         configuration.userContentController = WKUserContentController()
         let session = WebSession(id: id, profileID: profile.id, configuration: configuration, owner: self)
         sessions[id] = session
-        session.configure(keepAlive: location.tab.keepAlive, inspectable: state.settings.inspectorEnabled)
+        session.configure(
+            keepAlive: location.tab.keepAlive,
+            inspectable: state.settings.inspectorEnabled,
+            googleSearchDarkEnabled: state.settings.googleSearchDarkEnabled
+        )
         applyBlocking(to: session, url: location.tab.url.flatMap(URL.init(string:)))
         return session
     }
@@ -342,7 +347,8 @@ final class BrowserStore: ObservableObject {
             guard let tab = state.location(of: session.id)?.tab else { continue }
             session.configure(
                 keepAlive: tab.keepAlive || session.hasOpenerRelationship,
-                inspectable: state.settings.inspectorEnabled
+                inspectable: state.settings.inspectorEnabled,
+                googleSearchDarkEnabled: state.settings.googleSearchDarkEnabled
             )
         }
     }

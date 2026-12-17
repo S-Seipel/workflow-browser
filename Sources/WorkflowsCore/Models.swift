@@ -182,17 +182,40 @@ public struct BrowserSettings: Codable, Equatable, Sendable {
     public var blockingEnabled: Bool
     public var allowedHosts: [String]
     public var inspectorEnabled: Bool
+    public var googleSearchDarkEnabled: Bool
 
     public init(
         retainedTabCount: Int = 3,
         blockingEnabled: Bool = true,
         allowedHosts: [String] = [],
-        inspectorEnabled: Bool = true
+        inspectorEnabled: Bool = true,
+        googleSearchDarkEnabled: Bool = true
     ) {
         self.retainedTabCount = retainedTabCount
         self.blockingEnabled = blockingEnabled
         self.allowedHosts = allowedHosts
         self.inspectorEnabled = inspectorEnabled
+        self.googleSearchDarkEnabled = googleSearchDarkEnabled
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case retainedTabCount, blockingEnabled, allowedHosts, inspectorEnabled
+        case googleSearchDarkEnabled
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        retainedTabCount = try container.decode(Int.self, forKey: .retainedTabCount)
+        blockingEnabled = try container.decode(Bool.self, forKey: .blockingEnabled)
+        allowedHosts = try container.decode([String].self, forKey: .allowedHosts)
+        inspectorEnabled = try container.decode(Bool.self, forKey: .inspectorEnabled)
+        // Earlier schema-1 documents have no Google appearance preference.
+        // Only absence uses the new default; malformed stored values still fail.
+        if container.contains(.googleSearchDarkEnabled) {
+            googleSearchDarkEnabled = try container.decode(Bool.self, forKey: .googleSearchDarkEnabled)
+        } else {
+            googleSearchDarkEnabled = true
+        }
     }
 }
 

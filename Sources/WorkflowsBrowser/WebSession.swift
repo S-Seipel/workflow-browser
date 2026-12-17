@@ -20,6 +20,8 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
     private var activityHandler: WeakActivityHandler?
     private var destroyed = false
     private var navigationID = UUID()
+    private var googleSearchDarkEnabled: Bool?
+    private var lastAppearanceURL: String?
 
     var isCapturing: Bool {
         webView.cameraCaptureState != .none || webView.microphoneCaptureState != .none
@@ -75,6 +77,11 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
 
     func refresh() {
         guard !destroyed else { return }
+        let currentURL = webView.url?.absoluteString
+        if currentURL != lastAppearanceURL {
+            lastAppearanceURL = currentURL
+            applySearchAppearance()
+        }
         info.title = webView.title ?? ""
         info.url = webView.url?.absoluteString
         info.progress = webView.estimatedProgress
@@ -99,11 +106,27 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
         refresh()
     }
 
-    func configure(keepAlive: Bool, inspectable: Bool) {
+    func configure(keepAlive: Bool, inspectable: Bool, googleSearchDarkEnabled: Bool) {
         webView.configuration.preferences.inactiveSchedulingPolicy = keepAlive
             ? WKPreferences.InactiveSchedulingPolicy.none
             : WKPreferences.InactiveSchedulingPolicy.suspend
         webView.isInspectable = inspectable
+        if self.googleSearchDarkEnabled != googleSearchDarkEnabled {
+            self.googleSearchDarkEnabled = googleSearchDarkEnabled
+            let installed = GoogleSearchAppearance.install(
+                in: webView.configuration.userContentController,
+                enabled: googleSearchDarkEnabled
+            )
+            if !installed {
+                owner?.banner = "No se pudo cargar el tema de Google. Revisá la instalación de la app."
+            }
+            applySearchAppearance()
+        }
+    }
+
+    private func applySearchAppearance() {
+        guard !destroyed, let googleSearchDarkEnabled else { return }
+        GoogleSearchAppearance.applyToCurrentDocument(in: webView, enabled: googleSearchDarkEnabled)
     }
 
     func destroy() {
@@ -138,10 +161,12 @@ final class WebSession: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMe
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         hasEditedForm = false
         hasPlayingMedia = false
+        applySearchAppearance()
         refresh()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        applySearchAppearance()
         refresh()
         releaseDetachedOpenerRelationship()
         owner?.scheduleResourceTrim()

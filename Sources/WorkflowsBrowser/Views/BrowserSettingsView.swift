@@ -120,11 +120,28 @@ struct BrowserSettingsView: View {
             } header: {
                 Text("Bloqueo")
             }
-            Section {
-                LabeledContent("Apariencia", value: "Del sistema")
-            }
+            appearanceSettings
         }
         .formStyle(.grouped)
+    }
+
+    private var appearanceSettings: some View {
+        Section {
+            LabeledContent("Interfaz", value: "Del sistema")
+            Toggle("Google en modo oscuro", isOn: Binding(
+                get: { store.state.settings.googleSearchDarkEnabled },
+                set: { value in
+                    var settings = store.state.settings
+                    settings.googleSearchDarkEnabled = value
+                    store.send(.setSettings(settings))
+                }
+            ))
+            Text("Fondo oscuro en las búsquedas de Google. Las fotos y los videos conservan sus colores.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } header: {
+            Text("Apariencia")
+        }
     }
 
     private var accountSettings: some View {
