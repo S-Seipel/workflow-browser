@@ -21,11 +21,25 @@ final class ContentBlocking {
             encodedContentRuleList: json
         ) { [weak self] list, error in
             Task { @MainActor in
-                self?.ruleList = list
-                self?.status = list == nil ? "Bloqueo no disponible" : "Lista inicial preparada"
-                completion(error.map { _ in "No se pudieron compilar las reglas de bloqueo." })
+                if let list, error == nil {
+                    self?.ruleList = list
+                    self?.status = "Lista inicial preparada"
+                    completion(nil)
+                } else {
+                    self?.ruleList = nil
+                    self?.status = "Bloqueo no disponible. " + Self.failureDetails(error)
+                    completion("No se pudo activar el bloqueo. El detalle está en Ajustes → Datos.")
+                }
             }
         }
+    }
+
+    // Keep WebKit's domain/code and reason in the copyable diagnostics instead
+    // of replacing every compiler error with the same generic message.
+    private static func failureDetails(_ error: Error?) -> String {
+        guard let error else { return "WebKit no devolvió una lista compilada ni un error." }
+        let diagnostic = error as NSError
+        return "\(diagnostic.domain) (\(diagnostic.code)): \(diagnostic.localizedDescription)"
     }
 
     func apply(to view: WKWebView, topLevelURL: URL?, settings: BrowserSettings) {

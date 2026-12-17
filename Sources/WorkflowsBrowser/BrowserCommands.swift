@@ -53,6 +53,9 @@ struct BrowserCommands: Commands {
         CommandMenu("Navegación") {
             Button("Ir a dirección") { store.focusAddress() }
                 .keyboardShortcut("l", modifiers: .command)
+            Button("Inicio") { store.openStartPage() }
+                .keyboardShortcut("h", modifiers: [.command, .shift])
+                .disabled(store.workflow == nil || store.isPersistenceBlocked)
             Divider()
             Button("Atrás") { store.goBack() }
                 .keyboardShortcut("[", modifiers: .command)

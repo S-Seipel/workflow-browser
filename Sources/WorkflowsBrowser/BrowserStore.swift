@@ -111,6 +111,23 @@ final class BrowserStore: ObservableObject {
         if url == nil { focusAddress() }
     }
 
+    func openStartPage() {
+        guard !isPersistenceBlocked, let workflow else { return }
+        addressIsEditing = false
+        // A live OAuth popup can have no persistable URL. Only a tab without
+        // a WebKit session is a reusable native start page.
+        if let tab, tab.url == nil, sessions[tab.id] == nil {
+            focusAddress()
+            return
+        }
+        if let startTab = workflow.tabs.first(where: { $0.url == nil && sessions[$0.id] == nil }) {
+            send(.selectTab(workflowID: workflow.id, tabID: startTab.id))
+            focusAddress()
+        } else {
+            createTab()
+        }
+    }
+
     func closeCurrentTab() {
         guard let tab else { return }
         send(.closeTab(tab.id))

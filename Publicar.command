@@ -74,6 +74,8 @@ git merge-base --is-ancestor origin/main HEAD \
   || workflows_fail 'main remoto tiene cambios que faltan aquí. Integralos antes de publicar; no se hará force push.'
 
 printf '\nValidando el código en tu Mac…\n'
+printf 'Comprobando las reglas de bloqueo con WebKit…\n'
+xcrun swift -swift-version 5 "$WORKFLOW_PUBLISH_ROOT/scripts/verify-content-rules.swift" "$WORKFLOW_PUBLISH_ROOT/Sources/WorkflowsBrowser/Resources/StarterBlockRules.json"
 if workflows_has_xctest; then
   bash scripts/test-mac.sh release
 else

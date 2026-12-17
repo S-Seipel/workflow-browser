@@ -70,6 +70,10 @@ El ícono proporcionado por el usuario se conserva en `Packaging/AppIcon.webp`, 
 
 ## Cómo se organiza
 
+La pantalla de **Inicio** es nativa, con fondo negro, el ícono de la app, un buscador y accesos a GitHub, ChatGPT, Gmail, LinkedIn y YouTube. Se abre con **Nueva pestaña**, el botón de casa o **Navegación → Inicio (⇧⌘H)**. El botón reutiliza una pestaña de inicio del workflow actual cuando existe; las páginas web abiertas mantienen su contenido. Las búsquedas siguen usando Google y las cuentas permanecen en el perfil elegido.
+
+La lista inicial de bloqueo usa reglas separadas compatibles con la sintaxis de WebKit. Antes de publicar o empaquetar se compila el JSON real mediante `WKContentRuleListStore`; un fallo detiene esa operación. El detalle y los recorridos de aceptación de esta entrega están en [INICIO_MINIMALISTA.md](Docs/INICIO_MINIMALISTA.md).
+
 | Elemento | Comportamiento previsto en el código |
 | --- | --- |
 | Perfil | Contiene sus propios workflows y utiliza un almacén persistente de WebKit separado, identificado por UUID. |

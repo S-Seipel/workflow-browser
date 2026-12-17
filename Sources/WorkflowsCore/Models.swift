@@ -62,7 +62,7 @@ public struct BrowserState: Codable, Equatable, Sendable {
 
         let relaxTab = tab("YouTube", "https://www.youtube.com/")
         let relax = Workflow(name: "Relax", tabs: [relaxTab], selectedTabID: relaxTab.id)
-        let searchTab = tab("Google", "https://www.google.com/")
+        let searchTab = BrowserTab(title: "Inicio", createdAt: date, lastAccessedAt: date)
         let searches = Workflow(
             name: "Búsquedas de trabajo",
             tabs: [searchTab, tab("Gmail", "https://mail.google.com/"), tab("ChatGPT", "https://chatgpt.com/")],

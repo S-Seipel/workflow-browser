@@ -46,6 +46,9 @@ done
 
 workflows_require_macos_toolchain
 
+printf 'Comprobando las reglas de bloqueo con WebKit…\n'
+xcrun swift -swift-version 5 "$WORKFLOWS_PROJECT_ROOT/scripts/verify-content-rules.swift" "$WORKFLOWS_PROJECT_ROOT/Sources/WorkflowsBrowser/Resources/StarterBlockRules.json"
+
 info_plist="$WORKFLOWS_PROJECT_ROOT/Packaging/Info.plist"
 app_icon_source="$WORKFLOWS_PROJECT_ROOT/Packaging/AppIcon.png"
 dist_dir="$WORKFLOWS_PROJECT_ROOT/dist"

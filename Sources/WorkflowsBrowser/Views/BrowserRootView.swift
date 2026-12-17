@@ -662,23 +662,33 @@ struct BrowserRootView: View {
         }
     }
 
+    private var navigationControls: some View {
+        HStack(spacing: 1) {
+            BrowserIconButton(symbol: "chevron.left", label: "Atrás", isDisabled: runtime?.canGoBack != true) {
+                store.goBack()
+            }
+            BrowserIconButton(symbol: "chevron.right", label: "Adelante", isDisabled: runtime?.canGoForward != true) {
+                store.goForward()
+            }
+            BrowserIconButton(
+                symbol: runtime?.isLoading == true ? "xmark" : "arrow.clockwise",
+                label: runtime?.isLoading == true ? "Detener carga" : "Recargar · ⌘R",
+                isDisabled: store.tab?.url == nil && runtime?.url == nil && runtime?.isLoading != true
+            ) {
+                if runtime?.isLoading == true { store.stop() } else { store.reload() }
+            }
+            BrowserIconButton(
+                symbol: "house",
+                label: "Inicio · ⇧⌘H",
+                isDisabled: store.workflow == nil || store.isPersistenceBlocked,
+                action: store.openStartPage
+            )
+        }
+    }
+
     private var navigationBar: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 1) {
-                BrowserIconButton(symbol: "chevron.left", label: "Atrás", isDisabled: runtime?.canGoBack != true) {
-                    store.goBack()
-                }
-                BrowserIconButton(symbol: "chevron.right", label: "Adelante", isDisabled: runtime?.canGoForward != true) {
-                    store.goForward()
-                }
-                BrowserIconButton(
-                    symbol: runtime?.isLoading == true ? "xmark" : "arrow.clockwise",
-                    label: runtime?.isLoading == true ? "Detener carga" : "Recargar · ⌘R",
-                    isDisabled: store.tab?.url == nil && runtime?.url == nil && runtime?.isLoading != true
-                ) {
-                    if runtime?.isLoading == true { store.stop() } else { store.reload() }
-                }
-            }
+            navigationControls
             HStack(spacing: 8) {
                 Image(systemName: addressSymbol)
                     .font(.system(size: 11))
@@ -775,6 +785,7 @@ struct BrowserRootView: View {
                 },
                 focusAddress: { store.focusAddress() }
             )
+            .id(tab.id)
         } else if store.tab != nil {
             ProgressView("Preparando página…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
